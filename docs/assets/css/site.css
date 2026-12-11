@@ -573,3 +573,5 @@ html[data-season="summer"] .only-s{display:contents}
   .tile.flat h3{padding-right:46px;font-size:22px}
   .tile.flat small{font-size:12px}
 }
+
+.mapfull .pinbig{position:absolute;left:50%;top:50%;width:56px;height:auto;transform:translate(-50%,-80%);animation:bob 2.4s ease-in-out infinite}

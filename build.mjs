@@ -4,8 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const BASE = process.env.BASE || '/electrocraft-site/';
-const OUT = 'docs';
+const BASE = process.env.REL ? '\u0001ROOT\u0001' : (process.env.BASE || '/electrocraft-site/');
+const OUT = process.env.OUT || 'docs';
+const REL = !!process.env.REL; // relative links (for hosting under an unknown path)
+const TOK = '\u0001ROOT\u0001';
 const P = JSON.parse(fs.readFileSync('data/products.json', 'utf8'));
 const FAQ = JSON.parse(fs.readFileSync('data/faq.json', 'utf8'));
 const ART = JSON.parse(fs.readFileSync('data/articles.json', 'utf8'));
@@ -17,7 +19,7 @@ const WA = 'https://wa.me/74991100022', TG = 'https://t.me/electrocraft24';
 const NB = ' ';
 const fmt = n => n.toLocaleString('ru-RU').replace(/ | /g, NB);
 const rub = n => fmt(n) + NB + '₽';
-const url = (p = '') => BASE + p;
+const url = (p = '') => BASE + (process.env.REL && (p === '' || p.endsWith('/')) ? p + 'index.html' : p);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // typography: glue short words to the next word, glue dashes to the previous word (no hanging prepositions)
 const SHORT = 'и|в|во|с|со|к|ко|о|об|у|по|на|за|до|от|не|ни|из|без|для|а|но|да|или|же|бы|ли|то|что|как|при|под|над|про|об|их|им|её|ее|он|мы|вы|я|ты';
@@ -85,7 +87,7 @@ function footer() {
     <div><h5>Каталог</h5><ul class="sub">${[...sub, ...sub2].map(s => `<li><a href="${url(s + '/')}">${CAT[s].t}</a></li>`).join('')}</ul></div>
     <div><h5>Зима</h5><ul><li><a href="${url('electric-snowmobiles/')}">Электроснегоходы</a></li><li><a href="${url('snowbayk/')}">Сноубайки</a></li><li><a href="${url('electrosnoybord/')}">Электросноуборды</a></li></ul></div>
     <div><h5>Покупателям</h5><ul><li><a href="${url('quiz/')}">Подбор техники</a></li><li><a href="${url('delivery/')}">Доставка и оплата</a></li><li><a href="${url('showroom/')}">Шоурум</a></li><li><a href="${url('faq/')}">Вопросы</a></li><li><a href="${url('blog/')}">Статьи</a></li></ul></div>
-    <div><h5>Связаться</h5><a class="ftr-phone" href="tel:${PHONE_RAW}">${PHONE}</a><a class="muted" href="mailto:${MAIL}">${MAIL}</a>
+    <div><h5>Связаться</h5><a class="ftr-phone" href="tel:${PHONE_RAW}">${PHONE}</a><a class="muted" href="mailto:${MAIL}">${MAIL}</a><p class="muted" style="font-size:14px;margin-top:8px">г. Москва, ул. Летчика Бабушкина, д. 1, к. 3</p>
       <div class="ftr-btns"><a class="btn btn-ghost" href="${WA}" target="_blank" rel="noopener">WhatsApp ${I.arr}</a><a class="btn btn-ghost" href="${TG}" target="_blank" rel="noopener">Telegram ${I.arr}</a></div></div>
   </div>
   <div class="ftr-bot"><span>© Electrocraft, электротехника для активного отдыха</span><a href="${url('policy/')}">Политика конфиденциальности</a></div></div></footer>`;
@@ -95,7 +97,7 @@ function modal() {
   <button class="modal-x" data-close aria-label="Закрыть">✕</button>
   <div class="frm"><span class="mono eyebrow m-title">Заявка на модель</span>
   <div class="m-prod"><div class="im"><img alt=""></div><div><b></b><span></span></div></div>
-  <p class="muted" style="font-size:14px;margin-bottom:10px">Проверим наличие и срок, рассчитаем доставку. Перезвоним в рабочее время.</p>
+  <p class="muted" style="font-size:14px;margin-bottom:10px">Уточним детали и рассчитаем доставку. Перезвоним в рабочее время.</p>
   <form><input type="hidden" name="product">
     <label class="field"><input name="name" placeholder="Имя" required></label>
     <label class="field"><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required></label>
@@ -113,7 +115,7 @@ function modal() {
 }
 function page({ title, desc = '', body, active = '', cls = '' }) {
   const html = `<!doctype html><html lang="ru" data-season="winter"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="claude:search" content="Кликабельный прототип сайта магазина электротехники Electrocraft: главная, каталог, разделы, карточки товаров, статьи, вопросы, доставка, шоурум, подбор техники. Тёмный дизайн с анимацией, адаптивная вёрстка."><meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#0B0C10"><link rel="icon" href="${url('assets/img/favicon.svg')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800;900&family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
@@ -124,6 +126,7 @@ function page({ title, desc = '', body, active = '', cls = '' }) {
 function write(rel, html) {
   const f = path.join(OUT, rel.endsWith('.html') ? rel : path.join(rel, 'index.html'));
   fs.mkdirSync(path.dirname(f), { recursive: true });
+  if (REL) html = html.split(TOK).join(path.dirname(f) === OUT ? '' : '../');
   fs.writeFileSync(f, html);
 }
 const crumbs = (arr) => `<nav class="crumbs">${arr.map(([h, t], i) => i === arr.length - 1 ? `<span class="cur">${t}</span>` : `<a href="${h}">${t}</a><span>/</span>`).join('')}</nav>`;
@@ -137,12 +140,12 @@ function pcard(p, i = 0, opts = {}) {
   <div class="price">${p.pricetxt.replace(/^от /, '<small>от</small>')}</div><div class="old">${p.old ? rub(p.old) : ''}</div>
   <div class="act"><button class="btn btn-blue" data-order data-name="${esc(p.name)}" data-price="${p.pricetxt}" data-img="${photo(p.imgs[0])}">Заказать в 1 клик</button><a class="icon-btn" href="${p.href}" aria-label="Подробнее">${I.arr}</a></div></div></article>`;
 }
-const leadForm = (h = 'Подберём технику под вашу задачу', ph = 'Для чего техника: охота, вода, хозяйство…') => `<form class="form" data-lead>
-  <span class="mono">Заявка на подбор</span><h3>${h}</h3>
+const leadForm = (h = 'Подберём технику под вашу задачу', ph = 'Для чего техника: охота, вода, хозяйство…', btn = 'Подобрать технику') => `<form class="form" data-lead>
+  <span class="mono">Заявка</span><h3>${h}</h3>
   <label class="field"><input placeholder="Имя" required></label><label class="field"><input type="tel" placeholder="+7 (___) ___-__-__" required></label>
   <label class="field"><input placeholder="${ph}"></label>
   <label class="check"><input type="checkbox" checked> Хочу скидку 10% за подписку в Telegram</label>
-  <button class="btn btn-white btn-block" type="submit"><span>Подобрать технику</span>${I.arr}</button>
+  <button class="btn btn-white btn-block" type="submit"><span>${btn}</span>${I.arr}</button>
   <p class="fine">Нажимая кнопку, вы соглашаетесь с <a href="${url('policy/')}">политикой обработки данных</a></p>
   <div class="callme"><span class="mono">Или позвоните</span><b>${PHONE}</b></div></form>`;
 const mapSvg = `<svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" fill="none" stroke="rgba(255,255,255,.35)"><circle cx="180" cy="130" r="40"/><circle cx="180" cy="130" r="80"/><circle cx="180" cy="130" r="120"/><circle cx="180" cy="130" r="165"/><path d="M180 -40V300M0 130H360M40 -10 320 270M320 -10 40 270"/><path d="M20 210C100 190 150 110 340 40" stroke="rgba(255,255,255,.22)" stroke-width="12" stroke-linecap="round"/></svg>`;
@@ -176,7 +179,7 @@ function home() {
     <div class="hero-cta"><a class="btn btn-blue" href="${url('quiz/')}">Подобрать технику ${I.arr}</a><a class="btn btn-ghost" href="${url('catalog/')}"><span>Каталог</span><small>${CATS.length} видов техники</small></a></div>
     <div class="promo"><b>−10%</b><span>на первую покупку за подписку в Telegram</span></div></div>
   <div class="facts">
-    <div class="fact"><div class="n">5–14<sup>дней</sup></div><p>доставка моделей, которые есть в наличии</p></div>
+    <div class="fact"><div class="n">5–14<sup>дней</sup></div><p>доставка транспортной компанией по России</p></div>
     <div class="fact"><div class="n"><span data-count="0">0</span><sup>₽</sup></div><p>до терминала транспортной компании в Москве</p></div>
     <div class="fact"><div class="n">80/20<sup>%</sup></div><p>предоплата и оплата при получении</p></div>
     <div class="fact"><div class="n"><span data-count="${CATS.length}">${CATS.length}</span><sup>видов</sup></div><p>техники: от багги до снегоходов</p></div></div></section>
@@ -195,8 +198,8 @@ function home() {
     ${T('electric-motorcycles', 'span-3', '04', '', { title: 'Электро&shy;мотоциклы' })}
     ${T('electrobagu', 'span-6', '05 / хит — ездят и зимой', '', { title: 'Электробагги', chips: ['Kandi', 'Segway', 'Tuatara'], d: .05 })}
     <a class="tile blue span-3" href="${url('water-transport/')}" data-reveal data-seasoncard><span class="no">06</span><span class="go">${I.arr}</span>
-      <span class="only-w">${sun}<h3>Лето</h3><small style="color:#dfe2ff">водная техника — предзаказ к сезону</small></span>
-      <span class="only-s">${flake}<h3>Зима</h3><small style="color:#dfe2ff">снегоходы — предзаказ к сезону</small></span></a>
+      <span class="only-w">${sun}<h3>Лето</h3><small style="color:#dfe2ff">водная техника для сезона</small></span>
+      <span class="only-s">${flake}<h3>Зима</h3><small style="color:#dfe2ff">снегоходы для сезона</small></span></a>
     ${flat('other', '09', 'аксессуары и зарядки', 'span-3')}
     <a class="tile t-all span-9" href="${url('catalog/')}" data-reveal><div style="display:flex;align-items:baseline"><h3>Весь каталог</h3><span class="mono">${P.length} моделей · ${CATS.length} разделов</span></div><span class="btn btn-lime">Смотреть всё ${I.arr}</span></a>
   </div></div></section>
@@ -206,8 +209,7 @@ function home() {
   <h2 class="h-xl" style="margin:14px 0 40px"><span class="h-mask"><span>Сейчас со скидкой</span></span></h2>
   <div class="sec-head" style="margin-bottom:28px"><div class="tabs"><button class="on" data-f="all">Все</button><button data-f="water">Водная техника</button><button data-f="moto">Мотоциклы</button><button data-f="buggy">Багги и пикапы</button></div>
     <div class="arrows"><button data-scroll="#hits .pgrid" data-dir="-1" aria-label="Назад">${I.l}</button><button data-scroll="#hits .pgrid" data-dir="1" aria-label="Вперёд">${I.r}</button></div></div>
-  <div class="pgrid">${hitsList.map((p, i) => pcard(p, i, { idx: true }).replace('data-g="' + p.c.g + '"', 'data-g="' + p.hg + '"')).join('')}</div>
-  <div class="strip" data-reveal><div><h4>Нужной модели нет в наличии?</h4><p>Привезём под заказ, срок до 120 дней. Отправим трек-номер, чтобы вы видели, где техника.</p></div><button class="btn btn-white" data-order>Оставить заявку ${I.arr}</button></div></div></section>
+  <div class="pgrid">${hitsList.map((p, i) => pcard(p, i, { idx: true }).replace('data-g="' + p.c.g + '"', 'data-g="' + p.hg + '"')).join('')}</div></div></section>
 
 <section class="sec" style="padding-top:20px"><div class="wrap">
   <span class="mono eyebrow">04 / Как купить</span>
@@ -215,10 +217,10 @@ function home() {
   <div class="steps">
     <div class="step"><div class="no">01</div><h4>Подбор</h4><p>По телефону, в WhatsApp или вживую в шоуруме в Москве. Поможем выбрать под задачу и бюджет.</p></div>
     <div class="step"><div class="no">02</div><h4>Договор и 80%</h4><p>Заключаем договор, вносите предоплату 80%. В комплекте гарантийный талон и сертификаты.</p></div>
-    <div class="step"><div class="no">03</div><h4>Доставка</h4><p>5–14 дней для моделей в наличии, до 120 дней под заказ. Даём трек-номер.</p></div>
+    <div class="step"><div class="no">03</div><h4>Доставка</h4><p>Отправляем транспортной компанией по всей России. Даём трек-номер.</p></div>
     <div class="step"><div class="no">04</div><h4>Получение и 20%</h4><p>Остаток оплачиваете при получении. Сервис через партнёрские центры по всей России.</p></div></div>
   <div class="duo"><div class="map" data-reveal>${mapSvg}<span class="mono">Москва</span>${pin}</div>
-    <div class="box" data-reveal style="--d:.08s"><span class="mono">Шоурум и склад</span><h3 class="h-m">Посмотрите технику вживую</h3><p>Посидеть в багги, сравнить модели и задать вопросы. Адрес и время пришлём после записи.</p><a class="btn btn-white" style="align-self:flex-start" href="${url('showroom/')}">Записаться в шоурум ${I.arr}</a></div>
+    <div class="box" data-reveal style="--d:.08s"><span class="mono">Шоурум и склад</span><h3 class="h-m">Посмотрите технику вживую</h3><p>Посидеть в багги, сравнить модели и задать вопросы. Москва, ул. Летчика Бабушкина, 1к3. Приезжайте по записи.</p><a class="btn btn-white" style="align-self:flex-start" href="${url('showroom/')}">Записаться в шоурум ${I.arr}</a></div>
     <div class="box out" data-reveal style="--d:.16s"><span class="mono">Частый вопрос</span><h3 class="h-m">Регистрация в ГИБДД не нужна</h3><p>Для большинства моделей: скорость до 50 км/ч, езда по бездорожью. По конкретной модели уточним при подборе.</p></div></div></div></section>
 
 <section class="sec" style="padding-top:20px"><div class="wrap faq-grid">
@@ -245,7 +247,7 @@ function catalog() {
     return `<div class="catblock" data-reveal><a class="catcard" href="${url(c.s + '/')}"><img src="${c.cover}" alt="" loading="lazy"><span class="mono muted">${ms.length} ${ms.length === 1 ? 'модель' : ms.length < 5 ? 'модели' : 'моделей'}</span><h3>${c.t}</h3><p>${c.desc}</p><div class="pr">от${NB}${rub(minPrice(c.s))}</div></a>
     <div class="mlist">${ms.map(p => `<a class="mrow" href="${p.href}"><div class="im"><img src="${photo(p.imgs[0])}" alt="" loading="lazy"></div><div><b>${esc(p.name)}</b><small>${esc(p.short)}</small></div><div class="pp">${p.pricetxt}${p.old ? `<s>${rub(p.old)}</s>` : ''}</div>${I.arr}</a>`).join('')}</div></div>`;
   }).join('')}</div>`).join('')}
-  <div class="strip blue" data-reveal style="margin-top:70px"><div><span class="mono">Под заказ</span><h4>Не нашли нужную модель?</h4><p>Привезём под заказ, срок до 120 дней.</p></div><button class="btn btn-lime" data-order>Оставить заявку ${I.arr}</button></div></section>`;
+  <div class="strip blue" data-reveal style="margin-top:70px"><div><span class="mono">Подбор</span><h4>Не знаете, что выбрать?</h4><p>Ответьте на 3 вопроса — покажем подходящие модели.</p></div><a class="btn btn-lime" href="${url('quiz/')}">Подобрать технику ${I.arr}</a></div></section>`;
   write('catalog', page({ title: 'Каталог электротехники — Electrocraft', desc: 'Все модели электротехники по сезонам: снегоходы, багги, квадроциклы, мотоциклы, водная техника.', body, active: 'catalog/' }));
 }
 
@@ -263,7 +265,7 @@ function category(c) {
   <div><p class="muted" style="margin-bottom:22px">${c.desc}</p><div class="cat-stats">${stats.map(([a, u, l]) => `<div><b>${a} <small>${u}</small></b><span>${l}</span></div>`).join('')}</div></div></div>
   <div class="toolbar">${filters}${ms.length > 1 ? `<label class="sort">Сортировать: <select id="sort"><option value="pop">сначала популярные</option><option value="asc">сначала дешевле</option><option value="desc">сначала дороже</option></select></label>` : ''}</div>
   <div class="pgrid" id="cat-grid">${ms.map((p, i) => pcard(p, i)).join('')}</div>
-  <div class="strip blue" data-reveal style="margin-top:20px"><div><span class="mono">Под заказ</span><h4>Привезём под заказ</h4><p>Подберём комплектацию и рассчитаем доставку в ваш регион. Срок — до 120 дней.</p></div><button class="btn btn-lime" data-order>Оставить заявку ${I.arr}</button></div>
+  <div class="strip blue" data-reveal style="margin-top:20px"><div><span class="mono">Подбор</span><h4>Поможем выбрать</h4><p>Подскажем модель и комплектацию под вашу задачу и бюджет.</p></div><a class="btn btn-lime" href="${url('quiz/')}">Подобрать технику ${I.arr}</a></div>
   <div class="help3" data-reveal><div><span class="mono">01</span><h4>Подбор по задаче</h4><p>Охота, база отдыха, прокат — подскажем модель и комплектацию.</p></div><div><span class="mono">02</span><h4>Шоурум в Москве</h4><p>Приезжайте посмотреть технику вживую. Запись по телефону.</p></div><div><span class="mono">03</span><h4>Без регистрации</h4><p>Модели до 50 км/ч не требуют ГИБДД и прав. Подскажем, что подходит вам.</p></div></div></section>
   ${c.seo ? `<section class="wrap"><div class="seo"><div><span class="mono eyebrow">Подробнее о разделе</span><h2 class="h-m" style="margin-top:14px">${c.t}: зачем они нужны</h2></div><div>${c.seo.map(t => `<p>${t}</p>`).join('')}</div></div></section>` : ''}`;
   write(c.s, page({ title: `${c.t} — купить в Москве | Electrocraft`, desc: c.desc, body, active: 'catalog/' }));
@@ -295,7 +297,7 @@ function product(p) {
     <div class="thumbs">${p.imgs.map((f, i) => `<button class="${i ? '' : 'on'}" aria-label="Фото ${i + 1}"><img src="${photo(f)}" alt=""></button>`).join('')}</div>
     <div class="stage" style="background:${p.bgs[0]}" data-bgs="${p.bgs.join(',')}">${p.imgs.map((f, i) => `<img src="${photo(f)}" alt="${esc(p.name)} — фото ${i + 1}" ${i ? 'style="opacity:0"' : ''}>`).join('')}<span class="cnt">ФОТО 01 / ${String(p.imgs.length).padStart(2, '0')}</span>
       <div class="arr"><button class="prev" aria-label="Назад">${I.l}</button><button class="next" aria-label="Вперёд">${I.r}</button></div></div>
-    <div class="buy"><div class="tagrow"><span class="tag">${esc(c.t)}</span><span class="tag">${esc(p.brand)}</span><span class="tag">Под заказ до 120 дней</span></div>
+    <div class="buy"><div class="tagrow"><span class="tag">${esc(c.t)}</span><span class="tag">${esc(p.brand)}</span></div>
       <h1>${esc(p.name)}</h1><p class="muted" style="font-size:17px">${esc(p.short)}</p>
       ${p.slug === 'elektrosnegohod-taiga-atlas' ? `<div class="opt"><span class="mono">Аккумулятор</span><div class="opt-row"><button class="on">Стандартная<span>103 км · 247 кг</span></button><button>Расширенная<span>140 км · 271 кг</span></button></div></div>` : ''}
       <div class="bp" id="bprice">${p.from_ ? '<small>от</small>' : ''}${fmt(p.price)} ₽</div><div class="old">${p.old ? rub(p.old) : ''}</div>
@@ -308,7 +310,7 @@ function product(p) {
   ${land ? `<section class="sec" id="uses" style="padding-top:20px"><div class="wrap"><span class="mono eyebrow">02 / Применение</span><h2 class="h-l" style="margin:14px 0 40px">Где пригодится</h2>
     <div class="uses" data-reveal>${USES.map(([t, d], i) => `<div><span class="mono">0${i + 1}</span><h4>${t}</h4><p>${d}</p></div>`).join('')}</div>
     <div class="pluses">${PLUS.map(x => `<span>${x}</span>`).join('')}</div></div></section>` : ''}
-  <section id="order"><div class="feat3"><div><b>80 / 20<small> %</small></b><p>80% — предоплата по договору, 20% — при получении техники.</p></div><div><b>0 ₽<small></small></b><p>доставка до терминала транспортной компании в Москве.</p></div><div><b>до 120<small> дней</small></b><p>срок поставки под заказ. Модели в наличии — 5–14 дней.</p></div></div></section>
+  <section id="order"><div class="feat3"><div><b>80 / 20<small> %</small></b><p>80% — предоплата по договору, 20% — при получении техники.</p></div><div><b>0 ₽<small></small></b><p>доставка до терминала транспортной компании в Москве.</p></div><div><b>Москва</b><p>шоурум и склад: ул. Летчика Бабушкина, д. 1, к. 3.</p></div></div></section>
   <section class="sec" id="similar"><div class="wrap"><div class="sec-head"><h2 class="h-l">Похожие модели</h2><a class="btn btn-ghost" href="${url(c.s + '/')}">Весь раздел ${I.arr}</a></div>
   <div class="pgrid">${sim.map((x, i) => pcard(x, i)).join('')}</div></div></section>`;
   write(p.slug, page({ title: `${p.name} — купить в Москве | Electrocraft`, desc: p.short, body, active: 'catalog/' }));
@@ -337,7 +339,7 @@ function blog() {
 function faq() {
   write('faq', page({ title: 'Популярные вопросы — Electrocraft', desc: 'Оплата, доставка, гарантия, регистрация техники — ответы на частые вопросы.', active: 'faq/', body: `<section class="wrap page-head">${crumbs([[url(), 'Главная'], ['', 'Вопросы']])}
   <span class="mono eyebrow" style="display:block;margin-top:30px">${FAQ.length} ответов</span><h1 class="h-xxl" style="margin:16px 0 0">Вопросы</h1></section>
-  <section class="wrap" style="padding-bottom:100px"><div class="faq-grid"><div class="acc">${FAQ.map((f, i) => acc(f, i === 0)).join('')}</div><div style="position:sticky;top:100px">${leadForm('Не нашли ответ? Спросите нас', 'Ваш вопрос')}</div></div></section>` }));
+  <section class="wrap" style="padding-bottom:100px"><div class="faq-grid"><div class="acc">${FAQ.map((f, i) => acc(f, i === 0)).join('')}</div><div style="position:sticky;top:100px">${leadForm('Не нашли ответ? Спросите нас', 'Ваш вопрос', 'Отправить вопрос')}</div></div></section>` }));
 }
 
 /* ---------------- DELIVERY ---------------- */
@@ -346,7 +348,7 @@ function delivery() {
   const lines = f => f ? f.a.split(/(?<=[.:!?])(?=[А-ЯA-Z•])|•/).map(s => s.trim()).filter(Boolean) : [];
   write('delivery', page({ title: 'Доставка и оплата — Electrocraft', desc: 'Оплата 80/20, доставка транспортными компаниями по всей России, документы и гарантия.', active: 'delivery/', body: `<section class="wrap page-head">${crumbs([[url(), 'Главная'], ['', 'Доставка и оплата']])}
   <span class="mono eyebrow" style="display:block;margin-top:30px">Покупателям</span><h1 class="h-xxl" style="margin:16px 0 20px">Доставка<br>и оплата</h1><p class="lead">Работаем по договору. Предоплата 80%, остаток — при получении техники.</p>
-  <div class="steps" style="margin-top:60px"><div class="step"><div class="no">01</div><h4>Подбор</h4><p>Определяем модель и комплектацию.</p></div><div class="step"><div class="no">02</div><h4>Договор и 80%</h4><p>Предоплата для бронирования и подготовки к отправке.</p></div><div class="step"><div class="no">03</div><h4>Доставка</h4><p>5–14 дней для моделей в наличии, до 120 дней под заказ.</p></div><div class="step"><div class="no">04</div><h4>Получение и 20%</h4><p>Остаток оплачиваете при получении груза.</p></div></div></section>
+  <div class="steps" style="margin-top:60px"><div class="step"><div class="no">01</div><h4>Подбор</h4><p>Определяем модель и комплектацию.</p></div><div class="step"><div class="no">02</div><h4>Договор и 80%</h4><p>Предоплата для бронирования и подготовки к отправке.</p></div><div class="step"><div class="no">03</div><h4>Доставка</h4><p>Отправляем транспортной компанией по России.</p></div><div class="step"><div class="no">04</div><h4>Получение и 20%</h4><p>Остаток оплачиваете при получении груза.</p></div></div></section>
   <section class="wrap" style="padding:40px var(--pad) 100px"><div class="dgrid">
    <div class="dcard" data-reveal><span class="no">80/20</span><h3>Оплата</h3><ul>${lines(g('Какие способы')).slice(0, 8).map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>
    <div class="dcard" data-reveal style="--d:.08s"><span class="no">ТК</span><h3>Доставка</h3><ul>${lines(g('Как осуществляется')).map(l => `<li>${esc(l)}</li>`).join('')}</ul><p>${lines(g('Какими транспортными')).slice(0, 1).join('')}</p></div>
@@ -357,9 +359,9 @@ function delivery() {
 /* ---------------- SHOWROOM ---------------- */
 function showroom() {
   write('showroom', page({ title: 'Шоурум в Москве — Electrocraft', desc: 'Посмотрите электротехнику вживую: запишитесь в шоурум в Москве.', active: 'showroom/', body: `<section class="wrap page-head">${crumbs([[url(), 'Главная'], ['', 'Шоурум']])}
-  <span class="mono eyebrow" style="display:block;margin-top:30px">Москва · по записи</span><h1 class="h-xxl" style="margin:16px 0 20px">Шоурум</h1><p class="lead">Посидеть в багги, сравнить модели и задать вопросы. Адрес и время пришлём после записи.</p></section>
-  <section class="wrap" style="padding-bottom:100px"><div class="split"><div class="mapfull" data-reveal>${mapSvg}<span class="mono" style="position:absolute;top:22px;left:22px">Москва</span>${pin.replace('width:46px', '')}</div><div data-reveal style="--d:.1s">${leadForm('Записаться в шоурум', 'Что хотите посмотреть')}</div></div>
-  <div class="help3" style="margin-top:16px"><div><span class="mono">01</span><h4>Запись по телефону</h4><p>${PHONE}, ежедневно.</p></div><div><span class="mono">02</span><h4>Или в мессенджере</h4><p><a href="${WA}" target="_blank" rel="noopener" class="lime">WhatsApp</a> · <a href="${TG}" target="_blank" rel="noopener" class="lime">Telegram</a></p></div><div><span class="mono">03</span><h4>Адрес пришлём</h4><p>После записи отправим адрес, время и схему проезда.</p></div></div></section>` }));
+  <span class="mono eyebrow" style="display:block;margin-top:30px">Москва · по записи</span><h1 class="h-xxl" style="margin:16px 0 20px">Шоурум</h1><p class="lead">Посидеть в багги, сравнить модели и задать вопросы. Москва, ул. Летчика Бабушкина, 1к3. Приезжайте по записи.</p></section>
+  <section class="wrap" style="padding-bottom:100px"><div class="split"><div class="mapfull" data-reveal>${mapSvg}<span class="mono" style="position:absolute;top:22px;left:22px">г. Москва, ул. Летчика Бабушкина, д. 1, к. 3</span>${pin.replace('width:46px', '')}</div><div data-reveal style="--d:.1s">${leadForm('Записаться в шоурум', 'Что хотите посмотреть', 'Записаться')}</div></div>
+  <div class="help3" style="margin-top:16px"><div><span class="mono">01</span><h4>Запись по телефону</h4><p>${PHONE}, ежедневно.</p></div><div><span class="mono">02</span><h4>Или в мессенджере</h4><p><a href="${WA}" target="_blank" rel="noopener" class="lime">WhatsApp</a> · <a href="${TG}" target="_blank" rel="noopener" class="lime">Telegram</a></p></div><div><span class="mono">03</span><h4>Адрес</h4><p>г. Москва, ул. Летчика Бабушкина, д. 1, к. 3.</p></div></div></section>` }));
 }
 
 /* ---------------- QUIZ ---------------- */
