@@ -262,8 +262,6 @@
     $('.hs-prev', box).addEventListener('click', () => show(i - 1));
     $('.hs-next', box).addEventListener('click', () => show(i + 1));
     dots.forEach((d, k) => d.addEventListener('click', () => show(k)));
-    box.addEventListener('mouseenter', () => { paused = true; restart(); });
-    box.addEventListener('mouseleave', () => { paused = false; restart(); });
     let x0 = null;
     box.addEventListener('dragstart', e => e.preventDefault());
     box.addEventListener('pointerdown', e => { x0 = e.clientX; });

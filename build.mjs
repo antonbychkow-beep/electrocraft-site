@@ -246,25 +246,14 @@ function home() {
     <a class="btn btn-ghost" style="margin-top:26px" href="${lucky.href}">${esc(lucky.name)}: смотреть модель ${I.arr}</a></div>
   <figure class="anat-ph" data-reveal><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i><div class="anat-stage"><img src="${photo(lucky.imgs[2])}" alt="${esc(lucky.name)}" loading="lazy">${NODES.map(([t], k) => `<button class="hot${k ? '' : ' on'}" style="left:${NODES[k][2]}%;top:${NODES[k][3]}%" data-node="${k + 1}" aria-label="${k + 1}. ${t}">0${k + 1}</button>`).join('')}</div></figure></div></section>
 
-<section class="journey" id="how" data-journey><div class="j-pin">
-  <div class="j-sky" aria-hidden="true">
-    <svg class="j-m j-m1" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0 300V190l140-70 120 60 170-120 160 110 120-50 190 120 150-90 170 70 140-110 180 130 150-60 160 80 130-70 180 100 140-60 100 40V300Z"/></svg>
-    <svg class="j-m j-m2" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0 300V230l200-60 160 50 220-90 200 100 180-40 240 70 200-80 220 60 180-50 200 70 200-40 200 50V300Z"/></svg>
-    <svg class="j-m j-m3" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0 300V262l300-30 260 30 300-40 280 36 320-26 300 30 340-34 300 30V300Z"/></svg>
-  </div>
-  <div class="wrap j-head"><div><span class="mono eyebrow">05 / Как купить</span><h2 class="h-xl" style="margin-top:14px"><span class="h-mask"><span>От звонка</span></span><span class="h-mask"><span style="--d:.1s">до ваших ворот</span></span></h2></div>
-    <div class="j-count"><b>01</b><span>/ 04</span><small class="mono">Прокрутите вниз</small></div></div>
-  <div class="j-road" aria-hidden="true"><svg viewBox="0 0 1440 240" preserveAspectRatio="none"><path class="j-base" d="M-20 180C200 180 250 80 470 90S760 200 960 160S1250 50 1460 80"/><path class="j-dash" d="M-20 180C200 180 250 80 470 90S760 200 960 160S1250 50 1460 80"/><path class="j-prog" d="M-20 180C200 180 250 80 470 90S760 200 960 160S1250 50 1460 80"/></svg>
-    <span class="j-cp" data-at=".05"><i></i><em class="mono">Шоурум</em></span><span class="j-cp" data-at=".35"><i></i><em class="mono">Договор</em></span><span class="j-cp" data-at=".64"><i></i><em class="mono">Транспортная</em></span><span class="j-cp j-end" data-at=".95"><i></i><em class="mono">Ваши ворота</em></span>
-    <div class="j-car"><svg viewBox="0 0 120 64"><path class="body" d="M14 40l8-14h18l10-14h30l12 14h14l6 14z"/><path class="cage" d="M40 26l12-16h26l10 16" fill="none"/><g class="wh w1"><circle cx="30" cy="46" r="13"/><path d="M30 35v22M19 46h22"/></g><g class="wh w2"><circle cx="92" cy="46" r="13"/><path d="M92 35v22M81 46h22"/></g></svg></div></div>
-  <div class="wrap j-steps">
-    <div class="j-step on"><span class="no">01</span><h4>Подбор</h4><p>По телефону, в WhatsApp или вживую в шоуруме в Москве. Поможем выбрать под задачу и бюджет.</p></div>
-    <div class="j-step"><span class="no">02</span><h4>Договор и 80%</h4><p>Заключаем договор, вносите предоплату 80%. В комплекте гарантийный талон и сертификаты.</p></div>
-    <div class="j-step"><span class="no">03</span><h4>Доставка</h4><p>Отправляем транспортной компанией по всей России. Даём трек-номер.</p></div>
-    <div class="j-step"><span class="no">04</span><h4>Получение и 20%</h4><p>Остаток оплачиваете при получении. Сервис через партнёрские центры по всей России.</p></div></div>
-</div></section>
-
-<section class="sec" style="padding-top:10px"><div class="wrap">
+<section class="sec" id="how" style="padding-top:20px"><div class="wrap">
+  <span class="mono eyebrow">05 / Как купить</span>
+  <h2 class="h-xl" style="margin-top:14px"><span class="h-mask"><span>От звонка</span></span><span class="h-mask"><span style="--d:.1s">до ваших ворот</span></span></h2>
+  <div class="steps">
+    <div class="step"><div class="no">01</div><h4>Подбор</h4><p>По телефону, в WhatsApp или вживую в шоуруме в Москве. Поможем выбрать под задачу и бюджет.</p></div>
+    <div class="step"><div class="no">02</div><h4>Договор и 80%</h4><p>Заключаем договор, вносите предоплату 80%. В комплекте гарантийный талон и сертификаты.</p></div>
+    <div class="step"><div class="no">03</div><h4>Доставка</h4><p>Отправляем транспортной компанией по всей России. Даём трек-номер.</p></div>
+    <div class="step"><div class="no">04</div><h4>Получение и 20%</h4><p>Остаток оплачиваете при получении. Сервис через партнёрские центры по всей России.</p></div></div>
   <div class="duo"><div class="map ymap" data-reveal>${YMAP}<span class="mono">Москва · ул. Летчика Бабушкина, 1к3</span></div>
     <div class="box" data-reveal style="--d:.08s"><span class="mono">Шоурум и склад</span><h3 class="h-m">Посмотрите технику вживую</h3><p>Посидеть в багги, сравнить модели и задать вопросы. Москва, ул. Летчика Бабушкина, 1к3. Приезжайте по записи.</p><a class="btn btn-white" style="align-self:flex-start" href="${url('showroom/')}">Записаться в шоурум ${I.arr}</a></div>
     <div class="box out" data-reveal style="--d:.16s"><span class="mono">Частый вопрос</span><h3 class="h-m">Регистрация в ГИБДД не нужна</h3><p>Для большинства моделей: скорость до 50 км/ч, езда по бездорожью. По конкретной модели уточним при подборе.</p></div></div></div></section>
