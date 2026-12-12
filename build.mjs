@@ -207,9 +207,9 @@ function home() {
     <div class="hero-cta"><button class="btn btn-blue" data-order>Оставить заявку ${I.arr}</button><a class="btn btn-ghost" href="${url('catalog/')}"><span>Каталог</span><small>${CATS.length} видов техники</small></a></div>
     <div class="promo"><b>−10%</b><span>на первую покупку за подписку в Telegram</span><a class="promo-btn" href="${TG}" target="_blank" rel="noopener">Подписаться</a></div></div></div></div>
   <div class="wrap facts-wrap"><div class="facts">
-    <div class="fact"><div class="n">5–14<sup>дней</sup></div><p>доставка транспортной компанией по России</p></div>
-    <div class="fact"><div class="n"><span data-count="0">0</span><sup>₽</sup></div><p>до терминала транспортной компании в Москве</p></div>
-    <div class="fact"><div class="n">80/20<sup>%</sup></div><p>предоплата и оплата при получении</p></div>
+    <div class="fact"><div class="n"><span data-count="5" data-from="1">5</span>–<span data-count="14" data-from="1">14</span><sup>дней</sup></div><p>доставка транспортной компанией по России</p></div>
+    <div class="fact"><div class="n"><span data-count="0" data-from="25000" data-fmt="sp">0</span><sup>₽</sup></div><p>до терминала транспортной компании в Москве</p></div>
+    <div class="fact"><div class="n"><span data-count="80" data-from="0">80</span>/<span data-count="20" data-from="100">20</span><sup>%</sup></div><p>предоплата и оплата при получении</p></div>
     <div class="fact"><div class="n"><span data-count="${CATS.length}">${CATS.length}</span><sup>видов</sup></div><p>техники: от багги до снегоходов</p></div></div></div></section>
 
 <section class="sec" id="catalog"><div class="wrap">
@@ -252,7 +252,6 @@ function home() {
     <svg class="j-m j-m2" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0 300V230l200-60 160 50 220-90 200 100 180-40 240 70 200-80 220 60 180-50 200 70 200-40 200 50V300Z"/></svg>
     <svg class="j-m j-m3" viewBox="0 0 2400 300" preserveAspectRatio="none"><path d="M0 300V262l300-30 260 30 300-40 280 36 320-26 300 30 340-34 300 30V300Z"/></svg>
   </div>
-  <div class="j-word" aria-hidden="true">Ваши ворота</div>
   <div class="wrap j-head"><div><span class="mono eyebrow">05 / Как купить</span><h2 class="h-xl" style="margin-top:14px"><span class="h-mask"><span>От звонка</span></span><span class="h-mask"><span style="--d:.1s">до ваших ворот</span></span></h2></div>
     <div class="j-count"><b>01</b><span>/ 04</span><small class="mono">Прокрутите вниз</small></div></div>
   <div class="j-road" aria-hidden="true"><svg viewBox="0 0 1440 240" preserveAspectRatio="none"><path class="j-base" d="M-20 180C200 180 250 80 470 90S760 200 960 160S1250 50 1460 80"/><path class="j-dash" d="M-20 180C200 180 250 80 470 90S760 200 960 160S1250 50 1460 80"/><path class="j-prog" d="M-20 180C200 180 250 80 470 90S760 200 960 160S1250 50 1460 80"/></svg>
@@ -272,7 +271,7 @@ function home() {
 
 <section class="sec reach" id="reach" style="padding-top:20px"><div class="wrap reach-in">
   <div class="reach-l"><span class="mono eyebrow">06 / Доставка</span><h2 class="h-xl" style="margin:14px 0 24px"><span class="h-mask"><span>Из Москвы</span></span><span class="h-mask"><span style="--d:.1s">по всей России</span></span></h2>
-    <div class="outline-num" aria-hidden="true">5–14</div><p class="mono muted" style="margin:6px 0 20px">дней в пути транспортной компанией</p>
+    <div class="outline-num" data-reveal aria-hidden="true"><span data-count="5" data-from="1">5</span>–<span data-count="14" data-from="1">14</span></div><p class="mono muted" style="margin:6px 0 20px">дней в пути транспортной компанией</p>
     <p class="lead">Отправляем из Москвы любой транспортной компанией. Доставка до терминала в Москве бесплатно, остаток 20% оплачиваете при получении.</p>
     <a class="btn btn-ghost" style="margin-top:26px" href="${url('delivery/')}">Условия доставки ${I.arr}</a></div>
   <div class="reach-map" data-reach><canvas></canvas><ul class="reach-cities mono"></ul></div></div></section>

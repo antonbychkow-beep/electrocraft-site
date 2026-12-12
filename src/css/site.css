@@ -1064,3 +1064,30 @@ html[data-season="summer"] .only-s{display:contents}
 .j-road .j-car .wh path{fill:none;stroke:#fff;stroke-width:2}
 .j-car::after{content:"";position:absolute;left:10%;right:10%;bottom:-4px;height:8px;border-radius:50%;background:rgba(198,255,61,.25);filter:blur(6px)}
 .anat{overflow-x:clip}
+
+/* ===== v7 fixes ===== */
+.journey{height:270vh}
+.j-pin{padding-top:clamp(28px,6vh,64px)}
+.j-head .h-xl{font-size:clamp(44px,5.6vw,96px)}
+.j-count b{font-size:clamp(64px,8vw,128px)}
+.j-road{height:clamp(110px,24vh,230px)}
+.j-steps{padding-top:clamp(12px,2.4vh,26px);padding-bottom:clamp(20px,4vh,48px)}
+@media (max-height:760px) and (min-width:761px){.j-head .h-xl{font-size:clamp(40px,4.6vw,72px)}.j-count b{font-size:72px}.j-step .no{font-size:34px}.j-step h4{font-size:17px;margin:8px 0 6px}.j-step p{font-size:12.5px;line-height:1.45}}
+@media (max-height:620px) and (min-width:761px){.j-step p{display:none}}
+.fact{position:relative}
+.fact::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--lime);box-shadow:0 0 10px var(--lime);transition:width 1.2s var(--ease)}
+.facts.in .fact::before,.facts-wrap .fact.on::before{width:100%}
+.fact .n{transition:transform .6s var(--ease)}
+.fact:hover .n{transform:translateY(-4px)}
+.outline-num{background:linear-gradient(0deg,var(--lime),var(--lime)) 0 100%/100% 0 no-repeat;-webkit-background-clip:text;background-clip:text}
+.outline-num.in{animation:numfill 2.6s .4s var(--ease) both}
+@keyframes numfill{0%{background-size:100% 0}45%{background-size:100% 100%}70%{background-size:100% 100%}100%{background-size:100% 0}}
+.ftr li a{padding-bottom:4px;background-position:0 100%}
+.hdr nav a{background-position:0 calc(100% - 2px)}
+@media (prefers-reduced-motion:reduce){.outline-num.in{animation:none}}
+body.j-on .hdr{transform:translateY(-100%)}
+@media (min-width:761px){
+  .j-pin{padding-top:clamp(24px,5.5vh,60px)}
+  .j-road{flex:1 1 auto;height:auto;min-height:110px;max-height:300px;margin-top:clamp(8px,2vh,24px)}
+  .j-sky{height:70%}
+}

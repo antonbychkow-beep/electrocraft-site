@@ -52,16 +52,17 @@
   const cio = new IntersectionObserver((es) => es.forEach(e => {
     if (!e.isIntersecting) return;
     cio.unobserve(e.target);
-    const el = e.target, end = parseFloat(el.dataset.count), dur = 1400, t0 = performance.now();
+    const el = e.target, end = parseFloat(el.dataset.count), from = parseFloat(el.dataset.from || 0), dur = 1600, t0 = performance.now();
     const fmt = el.dataset.fmt || '';
     const tick = (t) => {
-      const p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      const p = Math.min(1, (t - t0) / dur), v = Math.round(from + (end - from) * (1 - Math.pow(1 - p, 3)));
       el.textContent = fmt === 'sp' ? v.toLocaleString('ru-RU').replace(/ /g, ' ') : v;
       if (p < 1) requestAnimationFrame(tick);
     };
     reduce ? (el.textContent = end) : requestAnimationFrame(tick);
   }), { threshold: 0.6 });
   $$('[data-count]').forEach(el => cio.observe(el));
+  $$('.facts').forEach(f => new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { $$('.fact', f).forEach((x, i) => setTimeout(() => x.classList.add('on'), i * 180)); o.disconnect(); } }), { threshold: .4 }).observe(f));
 
   /* ---------- hero parallax ---------- */
   const hero = $('.hero');
@@ -446,9 +447,9 @@
     };
     if (par.length) { addEventListener('scroll', () => { if (!pq) { pq = true; requestAnimationFrame(parTick); } }, { passive: true }); parTick(); }
 
-    // 5) marquee speeds up while scrolling
+    /* marquee keeps its own steady speed */
     const mq = $('.marq-t');
-    if (mq) { let v = 0, last = scrollY, t; addEventListener('scroll', () => { v = Math.min(3, Math.abs(scrollY - last) / 12 + 1); last = scrollY; mq.style.animationDuration = (40 / v) + 's'; clearTimeout(t); t = setTimeout(() => { mq.style.animationDuration = ''; }, 250); }, { passive: true }); }
+    if (false && mq) { let v = 0, last = scrollY, t; addEventListener('scroll', () => { v = Math.min(3, Math.abs(scrollY - last) / 12 + 1); last = scrollY; mq.style.animationDuration = (40 / v) + 's'; clearTimeout(t); t = setTimeout(() => { mq.style.animationDuration = ''; }, 250); }, { passive: true }); }
   })();
 
   /* ---------- v6: journey, footer logo, product price ---------- */
@@ -463,7 +464,10 @@
       path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
       const mobile = () => matchMedia('(max-width:760px)').matches || reduce;
       const map = (L) => { const p = path.getPointAtLength(L), w = road.clientWidth / 1440, h = road.clientHeight / 240; return [p.x * w, p.y * h]; };
-      const placeCps = () => cps.forEach(c => { const [x, y] = map(len * parseFloat(c.dataset.at)); c.style.left = x + 'px'; c.style.top = y + 'px'; });
+      let cum = [0], pxLen = 1;
+      const measure = () => { cum = [0]; let [px, py] = map(0); for (let i = 1; i <= 240; i++) { const [x, y] = map(len * i / 240); cum.push(cum[i - 1] + Math.hypot(x - px, y - py)); px = x; py = y; } pxLen = cum[240]; path.style.strokeDasharray = pxLen + ' ' + pxLen; };
+      const pxAt = (L) => { const f = L / len * 240, i = Math.floor(f); return i >= 240 ? pxLen : cum[i] + (cum[i + 1] - cum[i]) * (f - i); };
+      const placeCps = () => { measure(); cps.forEach(c => { const [x, y] = map(len * parseFloat(c.dataset.at)); c.style.left = x + 'px'; c.style.top = y + 'px'; }); };
       let last = -1, queued = false;
       const frame = () => {
         queued = false;
@@ -476,14 +480,15 @@
         }
         const p = clamp(-r.top / (r.height - vh), 0, 1);
         sec.classList.toggle('moving', p > .02);
-        const L = len * (.02 + .94 * p);
-        path.style.strokeDashoffset = (len - L).toFixed(1);
+        document.body.classList.toggle('j-on', r.top <= 1 && r.bottom > vh + 1);
+        const L = len * (.03 + .92 * p);
+        path.style.strokeDashoffset = (pxLen - pxAt(L)).toFixed(1);
         const [x, y] = map(L), [x2, y2] = map(Math.min(len, L + 6));
         const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
         car.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${ang.toFixed(1)}deg)`;
         wheels.forEach(w => { w.style.transformOrigin = 'center'; w.style.transformBox = 'fill-box'; w.style.transform = `rotate(${(p * 2200).toFixed(0)}deg)`; });
-        cps.forEach(c => c.classList.toggle('on', p * .94 + .02 >= parseFloat(c.dataset.at) - .01));
-        const idx = Math.min(steps.length - 1, Math.floor((p * .94 + .02) / .245));
+        cps.forEach(c => c.classList.toggle('on', .03 + .92 * p >= parseFloat(c.dataset.at) - .01));
+        const idx = Math.max(0, Math.min(steps.length - 1, cps.filter(c => .03 + .92 * p >= parseFloat(c.dataset.at) - .01).length - 1));
         if (idx !== last) { last = idx; steps.forEach((s, i) => s.classList.toggle('on', i <= idx)); if (cnt) cnt.textContent = String(idx + 1).padStart(2, '0'); }
         m.forEach((el, i) => { el.style.transform = `translateX(${(-p * (12 + i * 14)).toFixed(2)}%)`; });
         if (word) word.style.transform = `translateX(${(20 - p * 60).toFixed(2)}%)`;
@@ -492,6 +497,7 @@
       placeCps(); frame();
       addEventListener('scroll', req, { passive: true });
       addEventListener('resize', () => { placeCps(); req(); });
+      if (window.ResizeObserver) new ResizeObserver(() => { placeCps(); req(); }).observe(road);
     });
 
     // footer logo: scan reveal + cursor-following glow
