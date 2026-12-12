@@ -226,6 +226,118 @@
     b.classList.remove('btn-white'); b.classList.add('btn-lime');
   }));
 
+
+  /* ---------- hero slider ---------- */
+  $$('[data-hs]').forEach(box => {
+    const slides = $$('.hs-slide', box), dots = $$('.hs-dots button', box), bar = $('.hs-bar', box), num = $('.hs-n b', box);
+    const T = 5200; let i = 0, timer = null, paused = false, visible = true;
+    box.style.setProperty('--hs-t', T + 'ms');
+    const show = (n) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle('on', k === i));
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+      if (num) num.textContent = String(i + 1).padStart(2, '0');
+      const nx = slides[(i + 1) % slides.length].querySelector('img'); if (nx) nx.loading = 'eager';
+      restart();
+    };
+    const restart = () => {
+      clearTimeout(timer); bar.classList.remove('run'); void bar.offsetWidth;
+      if (reduce || paused || !visible) return;
+      bar.classList.add('run'); timer = setTimeout(() => show(i + 1), T);
+    };
+    $('.hs-prev', box).addEventListener('click', () => show(i - 1));
+    $('.hs-next', box).addEventListener('click', () => show(i + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => show(k)));
+    box.addEventListener('mouseenter', () => { paused = true; restart(); });
+    box.addEventListener('mouseleave', () => { paused = false; restart(); });
+    let x0 = null;
+    box.addEventListener('dragstart', e => e.preventDefault());
+    box.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    box.addEventListener('pointerup', e => {
+      if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 45) { show(i + (dx < 0 ? 1 : -1)); box.dataset.swiped = '1'; setTimeout(() => delete box.dataset.swiped, 120); }
+    });
+    box.addEventListener('click', e => { if (box.dataset.swiped) { e.preventDefault(); e.stopPropagation(); } }, true);
+    box.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; restart(); }, { threshold: .2 }).observe(box);
+    restart();
+  });
+
+  /* ---------- anatomy hotspots ---------- */
+  $$('.anat').forEach(sec => {
+    const items = $$('.anat-list li', sec), hots = $$('.hot', sec);
+    let k = 0, auto = null, touched = false;
+    const set = (n) => { k = n; items.forEach((li, j) => li.classList.toggle('on', j === n)); hots.forEach((h, j) => h.classList.toggle('on', j === n)); };
+    items.forEach((li, n) => { li.addEventListener('mouseenter', () => { touched = true; set(n); }); li.addEventListener('click', () => { touched = true; set(n); }); });
+    hots.forEach((h, n) => { h.addEventListener('mouseenter', () => { touched = true; set(n); }); h.addEventListener('click', () => { touched = true; set(n); }); });
+    if (!reduce) new IntersectionObserver(es => {
+      clearInterval(auto);
+      if (es[0].isIntersecting) auto = setInterval(() => { if (!touched) set((k + 1) % items.length); }, 3200);
+    }, { threshold: .35 }).observe(sec);
+  });
+
+  /* ---------- delivery dotted map ---------- */
+  $$('[data-reach]').forEach(box => {
+    const cv = $('canvas', box), ctx = cv.getContext('2d'), ul = $('.reach-cities', box);
+    const RU = [[28,69.5],[33,69.4],[41,67.5],[44,68.3],[44,66],[48,67.5],[53,68.3],[60,69.6],[66,69],[68,72],[73,73.5],[80,73.6],[87,75],[100,76.5],[104,77.7],[113,73.7],[128,73.2],[140,72.5],[150,71.5],[160,69.7],[170,70],[179,68.9],[179,65],[177,64.5],[170,60],[163,58.7],[162,56],[156.5,51],[155,57],[160,61.5],[154,59.4],[143,59.3],[137,54.5],[141,53],[140.5,48.5],[135,43.5],[131,42.5],[131,45],[133,48],[127,50],[120,53],[117,49.5],[107,50],[98,50.2],[90,50.5],[87,49.2],[80,50.9],[73,53.3],[61,50.7],[50,51.6],[47,50],[48,46.5],[47.5,41.7],[40,43.4],[37.5,45],[39,47.2],[38,47.8],[40,49.5],[35,51],[32,52],[31.5,53.5],[28,56],[27.5,57.5],[28,59.5],[30,60]];
+    const CITY = [['Москва', 37.6, 55.75, 1], ['Санкт-Петербург', 30.3, 59.9], ['Казань', 49.1, 55.8], ['Краснодар', 39, 45.04], ['Екатеринбург', 60.6, 56.8], ['Новосибирск', 82.9, 55], ['Красноярск', 92.9, 56], ['Иркутск', 104.3, 52.3], ['Владивосток', 131.9, 43.1]];
+    const LON0 = 26, LON1 = 182, LAT0 = 78.5, LAT1 = 41, K = .5;
+    let W, H, dots = [], pts = [], t0 = null, started = false, raf = 0;
+    const proj = (lo, la) => [(lo - LON0) / (LON1 - LON0) * W, (LAT0 - la) / (LAT0 - LAT1) * H];
+    const inside = (x, y) => { let c = false; for (let a = 0, b = RU.length - 1; a < RU.length; b = a++) { const [xi, yi] = RU[a], [xj, yj] = RU[b]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    const build = () => {
+      const r = box.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const step = W < 500 ? 7 : 9; dots = [];
+      for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+        const lo = LON0 + x / W * (LON1 - LON0), la = LAT0 - y / H * (LAT0 - LAT1);
+        if (inside(lo, la)) dots.push([x, y, Math.random()]);
+      }
+      pts = CITY.map(([n, lo, la, m]) => ({ n, m, p: proj(lo, la) }));
+      ul.innerHTML = pts.map(c => `<li class="${c.m ? 'msk' : ''}" style="left:${c.p[0] / W * 100}%;top:${c.p[1] / H * 100}%">${c.n}</li>`).join('');
+    };
+    const arc = (a, b, u) => { const mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - Math.hypot(b[0] - a[0], b[1] - a[1]) * .22; const x = (1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * mx + u * u * b[0], y = (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * my + u * u * b[1]; return [x, y]; };
+    const draw = (ts) => {
+      if (!t0) t0 = ts; const t = (ts - t0) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      const lime = '198,255,61';
+      dots.forEach(([x, y, r]) => { const tw = reduce ? .5 : .38 + .25 * Math.sin(t * 1.4 + r * 20); ctx.fillStyle = `rgba(255,255,255,${tw})`; ctx.fillRect(x - 1, y - 1, 2, 2); });
+      const msk = pts[0];
+      pts.forEach((c, k) => {
+        if (!k) return;
+        const delay = .4 + k * .35, u = reduce ? 1 : Math.min(Math.max((t - delay) / 1.6, 0), 1);
+        if (u <= 0) return;
+        ctx.beginPath(); ctx.strokeStyle = `rgba(${lime},.55)`; ctx.lineWidth = 1.2; ctx.setLineDash([4, 5]);
+        for (let s = 0; s <= 40; s++) { const q = arc(msk.p, c.p, u * s / 40); s ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
+        ctx.stroke(); ctx.setLineDash([]);
+        if (u >= 1) { const li = ul.children[k]; li && li.classList.add('on'); }
+        const pulse = reduce ? 0 : ((t - delay) * .6) % 1;
+        if (u >= 1) { ctx.beginPath(); ctx.arc(c.p[0], c.p[1], 3 + pulse * 11, 0, 7); ctx.strokeStyle = `rgba(${lime},${.7 * (1 - pulse)})`; ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(c.p[0], c.p[1], 3.2, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+        if (!reduce && u < 1) { const q = arc(msk.p, c.p, u); ctx.beginPath(); ctx.arc(q[0], q[1], 3, 0, 7); ctx.fillStyle = `rgb(${lime})`; ctx.fill(); }
+      });
+      ul.children[0] && ul.children[0].classList.add('on');
+      const pr = reduce ? 0 : (t * .5) % 1;
+      ctx.beginPath(); ctx.arc(msk.p[0], msk.p[1], 5 + pr * 18, 0, 7); ctx.strokeStyle = `rgba(${lime},${.8 * (1 - pr)})`; ctx.stroke();
+      ctx.beginPath(); ctx.arc(msk.p[0], msk.p[1], 5, 0, 7); ctx.fillStyle = `rgb(${lime})`; ctx.fill();
+      raf = requestAnimationFrame(draw);
+    };
+    build(); addEventListener('resize', () => { build(); });
+    new IntersectionObserver(es => {
+      if (es[0].isIntersecting) { if (!started) { started = true; t0 = null; } cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+      else cancelAnimationFrame(raf);
+    }, { threshold: .15 }).observe(box);
+  });
+
+  /* ---------- article TOC highlight ---------- */
+  const artToc = $$('.art-toc a[href^="#h"]');
+  artToc.forEach(a => { const h = $(a.getAttribute('href')); if (!h) return;
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) artToc.forEach(x => x.classList.toggle('on', x === a)); }), { rootMargin: '-15% 0px -75% 0px' }).observe(h); });
+  $$('.toc-form').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const f = $('#top-q input'); $('#top-q').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => f && f.focus({ preventScroll: true }), 500); }));
+
+  /* ---------- form validation hint ---------- */
+  $$('form').forEach(f => f.addEventListener('invalid', () => f.classList.add('tried'), true));
+
   /* ---------- quiz ---------- */
   const quiz = $('#quiz');
   if (quiz) {
@@ -273,7 +385,7 @@
   /* ---------- smooth page transition ---------- */
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' || reduce) return;
+    if (e.defaultPrevented || !a || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank' || reduce) return;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
     if (/\.(jpg|png|webp|pdf|svg)$/i.test(u.pathname)) return;
