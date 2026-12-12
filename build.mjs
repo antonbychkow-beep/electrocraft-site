@@ -323,7 +323,7 @@ function product(p) {
     const l = l0.replace(/^✓\s*/, '').trim();
     const nxt = (arr[ix + 1] || '').replace(/^✓\s*/, '');
     const isHead = x => !x.includes(':') && x.length < 40 && !/[.!]$/.test(x) && nxt.includes(':');
-    if (!l || /^Откройте для себя/.test(l)) return '';
+    if (!l || /^(Откройте для себя|Характеристики$)/.test(l)) return '';
     if (isHead(l)) return `<h4 class="sgrp">${esc(l[0] + l.slice(1).toLowerCase())}</h4>`;
     const m = l.match(/^([^:]{2,60}):\s*(.+)$/);
     if (m && m[2].length < 110) return `<div class="srow"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;

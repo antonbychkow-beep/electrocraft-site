@@ -504,7 +504,7 @@ body.leaving main,body.leaving .ftr{opacity:0;transition:opacity .25s}
   .pcard .pb{padding:12px}.pcard h3{font-size:15px}.price{font-size:26px;padding-top:12px}
   .pcard .st,.pcard .short{display:none}
   .pcard .act .btn{padding:12px;font-size:12.5px}.pcard .act .icon-btn{display:none}
-  .pcard .act .btn svg{display:none}
+  .pcard .act .btn svg{display:inline-block;width:12px}
   .arrows{display:none}
   .strip{flex-direction:column;align-items:stretch;padding:22px}
   .steps{grid-template-columns:1fr;gap:34px}.steps::before,.steps::after{display:none}
@@ -873,3 +873,6 @@ html[data-season="summer"] .only-s{display:contents}
 .cat-head>*{min-width:0}
 .cat-head h1{overflow-wrap:anywhere;font-size:clamp(40px,6.4vw,92px)}
 @media(max-width:1180px){.cat-head{grid-template-columns:1fr}}
+.srow.wide span{width:100%;max-width:none}
+.srow.wide span:last-child{font-weight:400;line-height:1.55}
+.srow>span:only-child{text-align:left!important;color:#fff;font-weight:400}
