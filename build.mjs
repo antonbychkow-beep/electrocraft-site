@@ -9,6 +9,7 @@ const OUT = process.env.OUT || 'docs';
 const REL = !!process.env.REL; // relative links (for hosting under an unknown path)
 const TOK = '\u0001ROOT\u0001';
 const P = JSON.parse(fs.readFileSync('data/products.json', 'utf8'));
+const SPX = JSON.parse(fs.readFileSync('data/specs_extra.json', 'utf8'));
 const FAQ = JSON.parse(fs.readFileSync('data/faq.json', 'utf8'));
 const ART = JSON.parse(fs.readFileSync('data/articles.json', 'utf8'));
 const PHONE = '+7 (499) 110-00-22', PHONE_RAW = '+74991100022';
@@ -150,7 +151,7 @@ function pcard(p, i = 0, opts = {}) {
   <div class="pb"><span class="br">${esc(p.c.t)} · ${esc(p.brand)}</span><h3><a href="${p.href}">${esc(p.name)}</a></h3>
   <div class="short">${esc(p.short)}</div>
   <div class="price">${p.pricetxt.replace(/^от /, '<small>от</small>')}</div><div class="old">${p.old ? rub(p.old) : ''}</div>
-  <div class="act"><button class="btn btn-blue" data-order data-name="${esc(p.name)}" data-price="${p.pricetxt}" data-img="${photo(p.imgs[0])}">Заказать</button><a class="icon-btn" href="${p.href}" aria-label="Подробнее">${I.arr}</a></div></div></article>`;
+  <div class="act"><a class="btn btn-blue" href="${p.href}">Подробнее ${I.arr}</a></div></div></article>`;
 }
 const leadForm = (h = 'Подберём технику под вашу задачу', ph = 'Для чего техника: охота, вода, хозяйство…', btn = 'Подобрать технику') => `<form class="form" data-lead>
   <span class="mono">Заявка</span><h3>${h}</h3>
@@ -318,13 +319,16 @@ function product(p) {
   const c = p.c, sim = byCat(c.s).filter(x => x.slug !== p.slug).slice(0, 4);
   const land = ['electric-snowmobiles', 'electrobagu', 'electric-quads', 'pickup', 'snowbayk'].includes(c.s);
   const isHead = l => !l.includes(':') && l.length < 40 && !/[.!]$/.test(l);
-  let rows = SPEC_OVERRIDE[p.slug] ? SPEC_OVERRIDE[p.slug].map(([k, v]) => `<div class="srow"><span>${k}</span><span>${v}</span></div>`) : p.specs.map(l0 => {
+  let rows = (SPX[p.slug] || p.specs).map((l0, ix, arr) => {
     const l = l0.replace(/^✓\s*/, '').trim();
+    const nxt = (arr[ix + 1] || '').replace(/^✓\s*/, '');
+    const isHead = x => !x.includes(':') && x.length < 40 && !/[.!]$/.test(x) && nxt.includes(':');
     if (!l || /^Откройте для себя/.test(l)) return '';
     if (isHead(l)) return `<h4 class="sgrp">${esc(l[0] + l.slice(1).toLowerCase())}</h4>`;
     const m = l.match(/^([^:]{2,60}):\s*(.+)$/);
     if (m && m[2].length < 110) return `<div class="srow"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;
     if (m) return `<div class="srow wide"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;
+    if (l.length < 70) return `<div class="srow"><span>${esc(l)}</span></div>`;
     return `<p class="snote">${esc(l)}</p>`;
   }).filter(Boolean);
   const specs = rows.length ? `<div class="specs">${rows.join('')}</div>` : `<p class="muted" style="max-width:520px">Полные характеристики модели пришлём по запросу — напишите нам в WhatsApp или оставьте заявку.</p>`;
@@ -341,15 +345,15 @@ function product(p) {
       <div class="buy-btns"><button class="btn btn-blue" data-order data-name="${esc(p.name)}" data-price="${p.pricetxt}" data-img="${photo(p.imgs[0])}">Заказать ${I.arr}</button><a class="btn btn-ghost" href="${WA}" target="_blank" rel="noopener">Спросить в WhatsApp ${I.arr}</a></div>
       <div class="gift"><b>−10%</b><span>на первую покупку за подписку в Telegram</span><a class="gift-btn" href="${TG}" target="_blank" rel="noopener">Подписаться</a></div>
       ${mini ? `<div class="cat-stats" style="margin-top:22px">${mini.map(([a, u, l]) => `<div><b>${a} <small>${u}</small></b><span>${l}</span></div>`).join('')}</div>` : ''}</div></div></section>
-  <div class="ptabs"><div class="wrap"><a href="#specs">Характеристики</a>${land ? '<a href="#uses">Где пригодится</a>' : ''}<a href="#order">Доставка и оплата</a><a href="#similar">Похожие</a><div class="r"><b>${p.pricetxt}</b><button class="btn btn-blue" data-order data-name="${esc(p.name)}" data-price="${p.pricetxt}" data-img="${photo(p.imgs[0])}">Заказать</button></div></div></div>
+  <div class="ptabs"><div class="wrap"><a href="#specs">Характеристики</a>${land ? '<a href="#uses">Где пригодится</a>' : ''}<a href="#order">Доставка и оплата</a>${sim.length ? '<a href="#similar">Похожие</a>' : ''}<div class="r"><b>${p.pricetxt}</b><button class="btn btn-blue" data-order data-name="${esc(p.name)}" data-price="${p.pricetxt}" data-img="${photo(p.imgs[0])}">Заказать</button></div></div></div>
   <section class="sec" id="specs"><div class="wrap"><span class="mono eyebrow">01 / Спецификация</span><h2 class="h-l" style="margin:14px 0 40px">Характеристики</h2>${specs}
     ${SPEC_OVERRIDE[p.slug] ? '' : ''}</div></section>
   ${land ? `<section class="sec" id="uses" style="padding-top:20px"><div class="wrap"><span class="mono eyebrow">02 / Применение</span><h2 class="h-l" style="margin:14px 0 40px">Где пригодится</h2>
     <div class="uses" data-reveal>${USES.map(([t, d], i) => `<div><span class="mono">0${i + 1}</span><h4>${t}</h4><p>${d}</p></div>`).join('')}</div>
     <div class="pluses">${PLUS.map(x => `<span>${x}</span>`).join('')}</div></div></section>` : ''}
   <section id="order" class="wrap"><div class="feat3"><div><b>80 / 20<small> %</small></b><p>80% — предоплата по договору, 20% — при получении техники.</p></div><div><b>0 ₽<small></small></b><p>доставка до терминала транспортной компании в Москве.</p></div><div><b>Москва</b><p>шоурум и склад: ул. Летчика Бабушкина, д. 1, к. 3.</p></div></div></section>
-  <section class="sec" id="similar"><div class="wrap"><div class="sec-head"><h2 class="h-l">Похожие модели</h2><a class="btn btn-ghost" href="${url(c.s + '/')}">Весь раздел ${I.arr}</a></div>
-  <div class="pgrid">${sim.map((x, i) => pcard(x, i)).join('')}</div></div></section>`;
+  ${sim.length ? `<section class="sec" id="similar"><div class="wrap"><div class="sec-head"><h2 class="h-l">Похожие модели</h2><a class="btn btn-ghost" href="${url(c.s + '/')}">Весь раздел ${I.arr}</a></div>
+  <div class="pgrid">${sim.map((x, i) => pcard(x, i)).join('')}</div></div></section>` : ''}`;
   write(p.slug, page({ title: `${p.name} — купить в Москве | Electrocraft`, desc: p.short, body, active: 'catalog/' }));
 }
 
