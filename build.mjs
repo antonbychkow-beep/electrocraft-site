@@ -279,7 +279,7 @@ function acc(f, open) {
 
 /* ---------------- CATALOG (all, by groups) ---------------- */
 function catalog() {
-  const body = `<section class="wrap page-head">${crumbs([[url(), 'Главная'], ['', 'Каталог']])}
+  const body = `<section class="wrap page-head" data-imm><i class="imm" aria-hidden="true"></i>${crumbs([[url(), 'Главная'], ['', 'Каталог']])}
   <span class="mono eyebrow" style="display:block;margin-top:30px">${P.length} моделей · ${CATS.length} разделов</span><h1 class="h-xxl" style="margin:16px 0 20px">Каталог</h1>
   <p class="lead">Вся техника по сезонам — зима, бездорожье, вода и отдых. Откройте раздел и сравните модели.</p>
   <div class="chips-f" style="margin-top:30px">${GROUPS.map(([k, t]) => `<a href="#g-${k}" class="btn btn-ghost" style="padding:11px 18px;font-size:14px">${t}</a>`).join('')}</div></section>

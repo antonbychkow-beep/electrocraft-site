@@ -1091,3 +1091,13 @@ body.j-on .hdr{transform:translateY(-100%)}
   .j-road{flex:1 1 auto;height:auto;min-height:110px;max-height:300px;margin-top:clamp(8px,2vh,24px)}
   .j-sky{height:70%}
 }
+
+/* ===== v8: subtle cursor immersion in page head ===== */
+.page-head[data-imm]{position:relative;isolation:isolate}
+.imm{position:absolute;top:0;bottom:0;left:0;right:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s var(--ease);
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(198,255,61,.06),transparent 62%)}
+.imm::after{content:"";position:absolute;top:0;bottom:0;left:0;right:0;background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.5px);background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#000,transparent 72%);mask-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#000,transparent 72%)}
+.page-head[data-imm].hov .imm{opacity:1}
+.page-head[data-imm] h1{translate:var(--tx,0) var(--ty,0);will-change:translate}
+.page-head[data-imm] .eyebrow{translate:calc(var(--tx,0px) * -.5) calc(var(--ty,0px) * -.5)}

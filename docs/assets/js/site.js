@@ -498,6 +498,16 @@
       if (window.ResizeObserver) new ResizeObserver(() => { placeCps(); req(); }).observe(road);
     });
 
+    // page head: soft cursor light + slight title drift
+    if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) $$('[data-imm]').forEach(h => {
+      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+      const step = () => { cx += (tx - cx) * .08; cy += (ty - cy) * .08; h.style.setProperty('--tx', cx.toFixed(2) + 'px'); h.style.setProperty('--ty', cy.toFixed(2) + 'px');
+        raf = (Math.abs(tx - cx) > .05 || Math.abs(ty - cy) > .05) ? requestAnimationFrame(step) : 0; };
+      h.addEventListener('pointermove', e => { const r = h.getBoundingClientRect();
+        h.style.setProperty('--mx', (e.clientX - r.left) + 'px'); h.style.setProperty('--my', (e.clientY - r.top) + 'px'); h.classList.add('hov');
+        tx = ((e.clientX - r.left) / r.width - .5) * 14; ty = ((e.clientY - r.top) / r.height - .5) * 8; if (!raf) raf = requestAnimationFrame(step); });
+      h.addEventListener('pointerleave', () => { h.classList.remove('hov'); tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(step); });
+    });
     // footer logo: scan reveal + cursor-following glow
     $$('[data-logo]').forEach(w => {
       if (reduce) { w.classList.add('in'); return; }
