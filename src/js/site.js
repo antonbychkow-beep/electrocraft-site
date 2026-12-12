@@ -235,6 +235,16 @@
     const slides = $$('.hs-slide', box), dots = $$('.hs-dots button', box), bar = $('.hs-bar', box), num = $('.hs-n b', box);
     const T = 5200; let i = 0, timer = null, paused = false, visible = true;
     box.style.setProperty('--hs-t', T + 'ms');
+    // place the reticle on the displayed photo (object-fit: cover aware)
+    const placeRet = () => $$('.hs-photo', box).forEach(ph => {
+      const img = $('img', ph), ret = $('.hs-ret', ph); if (!img || !ret || !img.naturalWidth) return;
+      const bw = ph.clientWidth, bh = ph.clientHeight, sc = Math.max(bw / img.naturalWidth, bh / img.naturalHeight);
+      const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc, pos = (ph.dataset.pos || '50% 50%').split(' ').map(v => parseFloat(v) / 100);
+      ret.style.left = ((bw - dw) * pos[0] + dw * parseFloat(ph.dataset.hx)) + 'px';
+      ret.style.top = ((bh - dh) * (pos[1] ?? .5) + dh * parseFloat(ph.dataset.hy)) + 'px';
+    });
+    $$('.hs-photo img', box).forEach(im => im.complete ? placeRet() : im.addEventListener('load', placeRet));
+    addEventListener('resize', placeRet);
     const show = (n) => {
       i = (n + slides.length) % slides.length;
       slides.forEach((s, k) => s.classList.toggle('on', k === i));
@@ -391,4 +401,53 @@
     setTimeout(() => location.href = a.href, 230);
   });
   addEventListener('pageshow', () => document.body.classList.remove('leaving'));
+
+  /* ---------- v5: extra motion on every page ---------- */
+  (function motion() {
+    const bar = document.createElement('i'); bar.className = 'sprog'; document.body.appendChild(bar);
+    let queued = false;
+    const upd = () => { queued = false; const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')'; };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(upd); } }, { passive: true }); upd();
+    if (reduce) return;
+
+    // 1) auto reveal + stagger for common blocks (skips those already animated)
+    const SEL = '.specs>*,.pgrid>.pcard,.mlist>.mrow,.catblock,.acc-i,.help3>div,.feat3>div,.cat-stats>div,.pluses>span,.strip,.acard,.dcard,.qopts>*,.thx-card,.thx-steps>*,.seo>div,.sec-head,.crumbs,.page-head>.lead,.page-head>.eyebrow,.page-head .chips-f,.toolbar,.field';
+    $$(SEL).forEach(el => {
+      if (el.hasAttribute('data-reveal') || el.closest('[data-reveal]') || el.closest('.hero') || el.closest('.hdr')) return;
+      const sibs = [...el.parentElement.children].filter(c => c.matches(SEL));
+      const i = Math.max(0, sibs.indexOf(el));
+      el.setAttribute('data-reveal', ''); el.style.setProperty('--d', Math.min(i, 9) * 0.06 + 's'); io.observe(el);
+    });
+
+    // 2) headings: line mask reveal on every page (home already has its own)
+    $$('main h1, main h2').forEach(h => {
+      if (h.closest('.hero') || h.querySelector('.h-mask') || h.closest('.h-mask') || h.closest('[data-reveal]')) return;
+      h.innerHTML = '<span class="h-mask"><span>' + h.innerHTML + '</span></span>';
+      io.observe(h.firstElementChild);
+    });
+
+    // 3) soft parallax on cover photos
+    const par = $$('.tile>img,.catcard>img,.art-cover img,.cover img').map(el => (el.classList.add('par'), el));
+    // 4) pointer glow + magnetic buttons (mouse only)
+    const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if (fine) {
+      $$('.pcard,.tile,.mrow,.catcard,.acard,.dcard').forEach(el => el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }));
+      $$('.btn-blue,.btn-lime,.btn-white').forEach(b => {
+        b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = ((e.clientX - r.left - r.width / 2) * .06) + 'px ' + ((e.clientY - r.top - r.height / 2) * .12) + 'px'; });
+        b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+      });
+    }
+    let pq = false;
+    const parTick = () => {
+      pq = false; const vh = innerHeight;
+      par.forEach(el => { const r = el.parentElement.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; el.style.translate = '0 ' + (((r.top + r.height / 2) - vh / 2) * -.05).toFixed(1) + 'px'; });
+    };
+    if (par.length) { addEventListener('scroll', () => { if (!pq) { pq = true; requestAnimationFrame(parTick); } }, { passive: true }); parTick(); }
+
+    // 5) marquee speeds up while scrolling
+    const mq = $('.marq-t');
+    if (mq) { let v = 0, last = scrollY, t; addEventListener('scroll', () => { v = Math.min(3, Math.abs(scrollY - last) / 12 + 1); last = scrollY; mq.style.animationDuration = (40 / v) + 's'; clearTimeout(t); t = setTimeout(() => { mq.style.animationDuration = ''; }, 250); }, { passive: true }); }
+  })();
 })();

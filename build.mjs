@@ -179,24 +179,33 @@ function home() {
   const hitsList = P.filter(p => p.disc).sort((a, b) => b.disc - a.disc);
   const hg = p => ({ 'water': 'water', 'electric-motorcycles': 'moto', 'electrobagu': 'buggy', 'electric-quads': 'buggy', 'pickup': 'buggy' }[p.c.g === 'water' ? 'water' : p.cat] || 'other');
   hitsList.forEach(p => p.hg = hg(p));
-  const HSF = ['elektricheskij-utv-kandi-cowboy-1.webp', 'kross-kart-rise-star-3.webp', 'elektrosnegohod-se-alaska-1.webp', 'kvadroczikl-polaris-ranger-xp-kinetic-1.webp', 'jetsurf-2.webp', 'elektromotoczikl-dwx250-2.webp', 'setundra-1.webp'];
-  const HS = HSF.map(f => [P.find(p => p.imgs.includes(f)), f]);
+  const HSF = [
+    ['elektricheskij-baggi-kandi-innovator-e10k-1.webp', .52, .58, '50% 50%'],
+    ['taiga-ts2-1.webp', .76, .36, '100% 50%'],
+    ['elektromotoczikl-dwx250-2.webp', .56, .42, '50% 50%'],
+    ['jetsurf-2.webp', .5, .62, '50% 50%'],
+    ['elektrosnegohod-se-alaska-1.webp', .5, .52, '50% 50%'],
+    ['golfkar-elektricheskij-kandi-kruiser-6p-1.webp', .78, .62, '100% 50%'],
+    ['elektricheskij-utv-kandi-cowboy-1.webp', .46, .56, '50% 50%']
+  ];
+  const HS = HSF.map(([f, x, y, pos]) => [P.find(p => p.imgs.includes(f)), f, x, y, pos]);
   const lucky = P.find(p => p.slug === 'elektricheskij-baggi-kandi-innovator-e10k');
   const NODES = [['Грузовая платформа', 'Кузов для груза: грузоподъёмность до 3 500 фунтов (около 1,6 т).', 24, 40], ['Каркас и крыша', 'Жёсткая рама и крыша; тент доступен как опция.', 50, 11], ['Электроусилитель руля', 'EPS в комплекте: руль лёгкий на любой скорости.', 75, 44], ['Два мотора и батарея', '21 кВт суммарно, литиевая батарея 15,35 кВт·ч. Полная зарядка за 8 часов от розетки 120 В.', 50, 57], ['Независимая подвеска', 'Double A-Arm спереди и сзади, дорожный просвет 30 см.', 78, 63], ['Шины и диски', 'Шины AT/EXPO R14, алюминиевые диски и дисковые тормоза на обеих осях.', 25, 76]];
   return page({
     title: 'Electrocraft — электротехника для бездорожья, воды и снега',
     desc: 'Электробагги, квадроциклы, мотоциклы, джетсерфы и снегоходы. Шоурум в Москве, доставка по всей России.', active: '', body: `
 <section class="hero"><div class="hero-bg"><i class="hg"></i></div>
+  <div class="hero-stage"><div class="hslider" data-hs aria-roledescription="carousel">
+    <div class="hs-track">${HS.map(([p, f, x, y, pos], k) => `<a class="hs-slide${k ? '' : ' on'}" href="${p.href}" aria-label="${esc(p.name)}"><div class="hs-photo" data-hx="${x}" data-hy="${y}" data-pos="${pos}"><div class="hs-zoom"><img src="${photo(f)}" alt="${esc(p.name)}" style="object-position:${pos}" ${k ? 'loading="lazy"' : 'fetchpriority="high"'}><i class="hs-ret"><b></b></i></div></div>
+      <div class="wrap hs-wrap"><div class="hs-card"><span class="mono">Фиг. ${String(k + 1).padStart(2, '0')} · на фото</span><b>${esc(p.name)}</b><div class="p">${p.pricetxt}</div><em>Смотреть модель ${I.arr}</em></div></div></a>`).join('')}</div>
+    <div class="hs-ui wrap"><span class="hs-n mono"><b>01</b> / ${String(HS.length).padStart(2, '0')}</span><div class="hs-dots">${HS.map((_, k) => `<button class="${k ? '' : 'on'}" aria-label="Слайд ${k + 1}"></button>`).join('')}</div><div class="hs-arr"><button class="hs-prev" aria-label="Назад">${I.l}</button><button class="hs-next" aria-label="Вперёд">${I.r}</button></div></div>
+    <div class="hs-bar"><i></i></div></div>
   <div class="hero-lines"><i></i><i></i><i></i></div>
-  <div class="wrap hero-body"><div class="hero-grid"><div class="hero-l"><span class="mono muted">[ Электротранспорт для бездорожья, воды и снега ]</span>
+  <div class="wrap hero-body"><div class="hero-l"><span class="mono muted">[ Электротранспорт для бездорожья, воды и снега ]</span>
     <h1><span><b>Тихо.</b></span><span><b>Мощно.</b></span><span><b>Без бензина.</b></span></h1>
     <p class="lead">Багги, квадроциклы, мотоциклы, джетсерфы и снегоходы на электричестве. Шоурум в Москве, доставка по всей России.</p>
     <div class="hero-cta"><button class="btn btn-blue" data-order>Оставить заявку ${I.arr}</button><a class="btn btn-ghost" href="${url('catalog/')}"><span>Каталог</span><small>${CATS.length} видов техники</small></a></div>
-    <div class="promo"><b>−10%</b><span>на первую покупку за подписку в Telegram</span><a class="promo-btn" href="${TG}" target="_blank" rel="noopener">Подписаться</a></div></div>
-  <div class="hslider" data-hs aria-roledescription="carousel"><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>
-    <div class="hs-track">${HS.map(([p, f], k) => `<a class="hs-slide${k ? '' : ' on'}" href="${p.href}"><img src="${photo(f)}" alt="${esc(p.name)}" ${k ? 'loading="lazy"' : 'fetchpriority="high"'}><div class="hs-cap"><span class="mono">${esc(p.c.t)} · ${esc(p.brand)}</span><b>${esc(p.name)}</b><div class="p">${p.pricetxt}</div></div></a>`).join('')}</div>
-    <div class="hs-ui"><span class="hs-n mono"><b>01</b> / ${String(HS.length).padStart(2, '0')}</span><div class="hs-dots">${HS.map((_, k) => `<button class="${k ? '' : 'on'}" aria-label="Слайд ${k + 1}"></button>`).join('')}</div><div class="hs-arr"><button class="hs-prev" aria-label="Назад">${I.l}</button><button class="hs-next" aria-label="Вперёд">${I.r}</button></div></div>
-    <div class="hs-bar"><i></i></div></div></div></div>
+    <div class="promo"><b>−10%</b><span>на первую покупку за подписку в Telegram</span><a class="promo-btn" href="${TG}" target="_blank" rel="noopener">Подписаться</a></div></div></div></div>
   <div class="wrap facts-wrap"><div class="facts">
     <div class="fact"><div class="n">5–14<sup>дней</sup></div><p>доставка транспортной компанией по России</p></div>
     <div class="fact"><div class="n"><span data-count="0">0</span><sup>₽</sup></div><p>до терминала транспортной компании в Москве</p></div>
