@@ -450,4 +450,69 @@
     const mq = $('.marq-t');
     if (mq) { let v = 0, last = scrollY, t; addEventListener('scroll', () => { v = Math.min(3, Math.abs(scrollY - last) / 12 + 1); last = scrollY; mq.style.animationDuration = (40 / v) + 's'; clearTimeout(t); t = setTimeout(() => { mq.style.animationDuration = ''; }, 250); }, { passive: true }); }
   })();
+
+  /* ---------- v6: journey, footer logo, product price ---------- */
+  (function v6() {
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    // journey
+    $$('[data-journey]').forEach(sec => {
+      const svg = $('.j-road svg', sec), path = $('.j-prog', sec), car = $('.j-car', sec), road = $('.j-road', sec);
+      const steps = $$('.j-step', sec), cps = $$('.j-cp', sec), cnt = $('.j-count b', sec);
+      const m = $$('.j-m', sec), word = $('.j-word', sec), wheels = $$('.j-car .wh', sec);
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+      const mobile = () => matchMedia('(max-width:760px)').matches || reduce;
+      const map = (L) => { const p = path.getPointAtLength(L), w = road.clientWidth / 1440, h = road.clientHeight / 240; return [p.x * w, p.y * h]; };
+      const placeCps = () => cps.forEach(c => { const [x, y] = map(len * parseFloat(c.dataset.at)); c.style.left = x + 'px'; c.style.top = y + 'px'; });
+      let last = -1, queued = false;
+      const frame = () => {
+        queued = false;
+        const r = sec.getBoundingClientRect(), vh = innerHeight;
+        if (mobile()) {
+          const p = clamp((vh * .62 - r.top) / r.height, 0, 1);
+          sec.style.setProperty('--jp', p.toFixed(3));
+          steps.forEach((s, i) => s.classList.toggle('on', p > i / steps.length - .02 || reduce));
+          return;
+        }
+        const p = clamp(-r.top / (r.height - vh), 0, 1);
+        sec.classList.toggle('moving', p > .02);
+        const L = len * (.02 + .94 * p);
+        path.style.strokeDashoffset = (len - L).toFixed(1);
+        const [x, y] = map(L), [x2, y2] = map(Math.min(len, L + 6));
+        const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI;
+        car.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${ang.toFixed(1)}deg)`;
+        wheels.forEach(w => { w.style.transformOrigin = 'center'; w.style.transformBox = 'fill-box'; w.style.transform = `rotate(${(p * 2200).toFixed(0)}deg)`; });
+        cps.forEach(c => c.classList.toggle('on', p * .94 + .02 >= parseFloat(c.dataset.at) - .01));
+        const idx = Math.min(steps.length - 1, Math.floor((p * .94 + .02) / .245));
+        if (idx !== last) { last = idx; steps.forEach((s, i) => s.classList.toggle('on', i <= idx)); if (cnt) cnt.textContent = String(idx + 1).padStart(2, '0'); }
+        m.forEach((el, i) => { el.style.transform = `translateX(${(-p * (12 + i * 14)).toFixed(2)}%)`; });
+        if (word) word.style.transform = `translateX(${(20 - p * 60).toFixed(2)}%)`;
+      };
+      const req = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+      placeCps(); frame();
+      addEventListener('scroll', req, { passive: true });
+      addEventListener('resize', () => { placeCps(); req(); });
+    });
+
+    // footer logo: scan reveal + cursor-following glow
+    $$('[data-logo]').forEach(w => {
+      if (reduce) { w.classList.add('in'); return; }
+      new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { w.classList.add('in'); o.disconnect(); } }), { threshold: .3 }).observe(w);
+      const g = $('.ftr-glow', w);
+      w.addEventListener('pointermove', e => { const r = g.getBoundingClientRect(); w.classList.add('hov'); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); });
+      w.addEventListener('pointerleave', () => { w.classList.remove('hov'); g.style.removeProperty('--mx'); g.style.removeProperty('--my'); });
+    });
+
+    // product: price counts up on load
+    const bp = $('#bprice');
+    if (bp && !reduce) {
+      const node = [...bp.childNodes].find(n => n.nodeType === 3 && /\d/.test(n.textContent));
+      if (node) {
+        const raw = node.textContent, end = parseInt(raw.replace(/\D/g, ''), 10), t0 = performance.now(), dur = 1300;
+        const fmt = v => v.toLocaleString('ru-RU').replace(/\s/g, ' ');
+        const tick = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - k, 3))); node.textContent = raw.replace(/[\d\s ]+(?=\s*₽)/, fmt(v) + ' '); if (k < 1) requestAnimationFrame(tick); else node.textContent = raw; };
+        requestAnimationFrame(tick);
+      }
+    }
+  })();
 })();
