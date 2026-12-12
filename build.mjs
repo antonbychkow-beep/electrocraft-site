@@ -13,7 +13,7 @@ const FAQ = JSON.parse(fs.readFileSync('data/faq.json', 'utf8'));
 const ART = JSON.parse(fs.readFileSync('data/articles.json', 'utf8'));
 const PHONE = '+7 (499) 110-00-22', PHONE_RAW = '+74991100022';
 const MAIL = 'electrocraft24.7@gmail.com';
-const WA = 'https://wa.me/74991100022', TG = 'https://t.me/electrocraft24';
+const WA = 'https://wa.me/79639245426', TG = 'https://t.me/Elektro_onik', YT = 'https://www.youtube.com/channel/UCdqbUuSqQd9L1pVieiXEqtw', VK = 'https://vk.com/club220658175';
 
 /* ---------------- helpers ---------------- */
 const NB = ' ';
@@ -64,21 +64,29 @@ const GROUPS = [
   ['leisure', 'Отдых и дети', 'гольфкары, детская техника, зарядка'],
 ];
 P.forEach((p, i) => { p.i = i; p.c = CAT[p.cat]; p.href = url(p.slug + '/'); p.pricetxt = (p.from_ ? 'от' + NB : '') + rub(p.price); p.disc = p.old ? Math.round((p.old - p.price) / p.old * 100) : 0; });
+const SEG = P.find(p => p.slug.startsWith('elektrobaggi-segway'));
+if (SEG) { SEG.imgs = ['noimg-segway.svg', ...SEG.imgs]; SEG.bgs = ['#232733', ...SEG.bgs]; }
 const byCat = s => P.filter(p => p.cat === s);
 const minPrice = s => Math.min(...byCat(s).map(p => p.price));
 
 /* ---------------- shared components ---------------- */
 const NAV = [['catalog/', 'Каталог'], ['quiz/', 'Подбор'], ['showroom/', 'Шоурум'], ['delivery/', 'Доставка и оплата'], ['faq/', 'Вопросы']];
+const IC = {
+  tel: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  tg: '<svg viewBox="0 0 24 24" fill="none"><path d="m21 4-3 16-6-4.5-3 3v-5L19 6 7 12.5 3 11l18-7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 20l1.2-4.2A8 8 0 1 1 8.3 19L4 20Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8.5c0 3 3.5 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5Z" fill="currentColor"/></svg>',
+};
 function header(active) {
   return `<header class="hdr"><div class="hdr-in">
   <a class="logo" href="${url()}" aria-label="Electrocraft"><img src="${url('assets/img/logo-white.svg')}" alt="Electrocraft"></a>
   <nav class="nav">${NAV.map(([h, t], i) => `<a href="${url(h)}" class="${active === h ? 'on' : ''}"><i>0${i + 1}</i>${t}</a>`).join('')}</nav>
   <a class="hdr-phone" href="tel:${PHONE_RAW}"><small>Москва, ежедневно</small><b>${PHONE}</b></a>
   <a class="hdr-cta" href="${url('quiz/')}">Подобрать технику <svg viewBox="0 0 16 16" fill="none" width="13"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.5"/></svg></a>
-  <button class="burger" aria-label="Меню"><span></span></button></div>
+  <div class="hdr-ics"><a href="tel:${PHONE_RAW}" aria-label="Позвонить">${IC.tel}</a><a href="${TG}" target="_blank" rel="noopener" aria-label="Telegram">${IC.tg}</a><a href="${WA}" target="_blank" rel="noopener" aria-label="WhatsApp">${IC.wa}</a></div>
+  <button class="burger" aria-label="Меню"><span></span></button></div></header>
   <div class="mmenu">${NAV.map(([h, t], i) => `<a class="m-link" href="${url(h)}">${t}<i>0${i + 1}</i></a>`).join('')}
   <a class="btn btn-blue" href="${url('quiz/')}">Подобрать технику ${I.arr}</a>
-  <a class="btn btn-ghost" href="tel:${PHONE_RAW}">${PHONE}</a></div></header>`;
+  <a class="btn btn-ghost" href="tel:${PHONE_RAW}">${PHONE}</a></div>`;
 }
 function footer() {
   const L = s => `<li><a href="${url(s + '/')}">${CAT[s].t}</a></li>`;
@@ -91,7 +99,8 @@ function footer() {
     <div><h5>Вода и отдых</h5><ul>${['water-transport', 'golfkary', 'detskij', 'other'].map(L).join('')}</ul></div>
     <div><h5>Покупателям</h5><ul><li><a href="${url('catalog/')}">Весь каталог</a></li><li><a href="${url('quiz/')}">Подбор техники</a></li><li><a href="${url('delivery/')}">Доставка и оплата</a></li><li><a href="${url('showroom/')}">Шоурум</a></li><li><a href="${url('faq/')}">Вопросы</a></li><li><a href="${url('blog/')}">Статьи</a></li></ul></div>
     <div class="ftr-contact"><h5>Связаться</h5><a class="ftr-phone" href="tel:${PHONE_RAW}">${PHONE}</a><a class="muted" href="mailto:${MAIL}">${MAIL}</a><p class="muted" style="font-size:14px;margin-top:8px">г. Москва, ул. Летчика Бабушкина, д. 1, к. 3</p>
-      <div class="ftr-btns"><a class="btn btn-ghost" href="${WA}" target="_blank" rel="noopener">WhatsApp ${I.arr}</a><a class="btn btn-ghost" href="${TG}" target="_blank" rel="noopener">Telegram ${I.arr}</a></div></div>
+      <div class="ftr-btns"><a class="btn btn-ghost" href="${WA}" target="_blank" rel="noopener">WhatsApp ${I.arr}</a><a class="btn btn-ghost" href="${TG}" target="_blank" rel="noopener">Telegram ${I.arr}</a></div>
+      <div class="ftr-soc"><a href="${YT}" target="_blank" rel="noopener">YouTube ${I.arr}</a><a href="${VK}" target="_blank" rel="noopener">ВКонтакте ${I.arr}</a></div></div>
   </div>
   <div class="ftr-bot"><span class="cp">© Electrocraft, электротехника для активного отдыха</span><div class="ftr-links"><a href="#">Создание сайта</a><a href="${url('policy/')}">Политика конфиденциальности</a></div></div></div></footer>`;
 }
@@ -102,7 +111,7 @@ function modal() {
   <div class="m-prod"><div class="im"><img alt=""></div><div><b></b><span></span></div></div>
   <p class="muted" style="font-size:14px;margin-bottom:10px">Уточним детали и рассчитаем доставку. Перезвоним в рабочее время.</p>
   <form><input type="hidden" name="product">
-    <label class="field"><input name="name" placeholder="Имя" required></label>
+    <label class="field"><input name="name" placeholder="Имя"></label>
     <label class="field"><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required></label>
     <label class="field"><input name="city" placeholder="Город доставки (необязательно)"></label>
     <div class="pills"><span>Как связаться:</span>
@@ -116,14 +125,14 @@ function modal() {
     <div style="display:flex;gap:8px;width:100%"><a class="btn btn-lime" style="flex:1" href="${TG}" target="_blank" rel="noopener">Подписаться в Telegram ${I.arr}</a><button class="btn btn-ghost" data-close>Закрыть</button></div></div>
   </div></div>`;
 }
-function page({ title, desc = '', body, active = '', cls = '' }) {
+function page({ title, desc = '', body, active = '', cls = '', noindex = false }) {
   const html = `<!doctype html><html lang="ru" data-season="winter"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="claude:search" content="Кликабельный прототип сайта магазина электротехники Electrocraft: главная, каталог, разделы, карточки товаров, статьи, вопросы, доставка, шоурум, подбор техники. Тёмный дизайн с анимацией, адаптивная вёрстка."><meta name="description" content="${esc(desc)}">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="claude:search" content="Кликабельный прототип сайта магазина электротехники Electrocraft: главная, каталог, разделы, карточки товаров, статьи, вопросы, доставка, шоурум, подбор техники. Тёмный дизайн с анимацией, адаптивная вёрстка."><meta name="description" content="${esc(desc)}">${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta name="theme-color" content="#0B0C10"><link rel="icon" href="${url('assets/img/favicon.svg')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@700;800;900&family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${url('assets/css/site.css')}"><script>(function(){try{var q=new URLSearchParams(location.search).get('season');if(q==='winter'||q==='summer')localStorage.setItem('ec-season',q);if(q==='auto')localStorage.removeItem('ec-season');var m=new Date().getMonth()+1;document.documentElement.dataset.season=localStorage.getItem('ec-season')||((m>=11||m<=3)?'winter':'summer')}catch(e){}})()</script>
-</head><body class="${cls}">${header(active)}<main class="page-fade">${body}</main>${footer()}${modal()}<script src="${url('assets/js/site.js')}" defer></script></body></html>`;
+</head><body class="${cls}" data-thanks="${url('thanks/')}">${header(active)}<main class="page-fade">${body}</main>${footer()}${modal()}<script src="${url('assets/js/site.js')}" defer></script></body></html>`;
   return tp(html);
 }
 function write(rel, html) {
@@ -141,11 +150,11 @@ function pcard(p, i = 0, opts = {}) {
   <div class="pb"><span class="br">${esc(p.c.t)} · ${esc(p.brand)}</span><h3><a href="${p.href}">${esc(p.name)}</a></h3>
   <div class="short">${esc(p.short)}</div>
   <div class="price">${p.pricetxt.replace(/^от /, '<small>от</small>')}</div><div class="old">${p.old ? rub(p.old) : ''}</div>
-  <div class="act"><button class="btn btn-blue" data-order data-name="${esc(p.name)}" data-price="${p.pricetxt}" data-img="${photo(p.imgs[0])}">Заказать в 1 клик</button><a class="icon-btn" href="${p.href}" aria-label="Подробнее">${I.arr}</a></div></div></article>`;
+  <div class="act"><button class="btn btn-blue" data-order data-name="${esc(p.name)}" data-price="${p.pricetxt}" data-img="${photo(p.imgs[0])}">Заказать</button><a class="icon-btn" href="${p.href}" aria-label="Подробнее">${I.arr}</a></div></div></article>`;
 }
 const leadForm = (h = 'Подберём технику под вашу задачу', ph = 'Для чего техника: охота, вода, хозяйство…', btn = 'Подобрать технику') => `<form class="form" data-lead>
   <span class="mono">Заявка</span><h3>${h}</h3>
-  <label class="field"><input name="name" placeholder="Имя" required></label><label class="field"><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required></label>
+  <label class="field"><input name="name" placeholder="Имя"></label><label class="field"><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required></label>
   <label class="field"><input name="msg" placeholder="${ph}"></label>
   <label class="check"><input type="checkbox" name="tg"> Хочу скидку 10% за подписку в Telegram</label>
   <label class="check agree"><input type="checkbox" name="agree" required> <span>Согласен с <a href="${url('policy/')}">политикой обработки данных</a></span></label>
@@ -154,7 +163,7 @@ const leadForm = (h = 'Подберём технику под вашу зада�
 const mapSvg = `<svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" fill="none" stroke="rgba(255,255,255,.35)"><circle cx="180" cy="130" r="40"/><circle cx="180" cy="130" r="80"/><circle cx="180" cy="130" r="120"/><circle cx="180" cy="130" r="165"/><path d="M180 -40V300M0 130H360M40 -10 320 270M320 -10 40 270"/><path d="M20 210C100 190 150 110 340 40" stroke="rgba(255,255,255,.22)" stroke-width="12" stroke-linecap="round"/></svg>`;
 const pin = `<svg class="pinbig" viewBox="0 0 46 60"><path d="M23 0C10 0 0 10 0 23c0 17 23 37 23 37s23-20 23-37C46 10 36 0 23 0Z" fill="#C6FF3D"/><circle cx="23" cy="22" r="8" fill="#3D4BFF"/></svg>`;
 const sun = `<svg class="sun" viewBox="0 0 120 120" fill="none" stroke="#9aa3ff" stroke-width="3"><circle cx="60" cy="60" r="24"/><path d="M60 8v16M60 96v16M8 60h16M96 60h16M23 23l11 11M86 86l11 11M97 23 86 34M34 86 23 97"/></svg>`;
-const YMAP = `<iframe title="Шоурум Electrocraft на карте" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://yandex.ru/map-widget/v1/?text=${encodeURIComponent('Москва, улица Лётчика Бабушкина, 1к3')}&z=16&l=map"></iframe>`;
+const YMAP = `<iframe title="Шоурум Electrocraft на карте" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://yandex.ru/map-widget/v1/?ll=37.6715%2C55.8542&z=16&l=map&pt=37.6715%2C55.8542%2Cpm2blm"></iframe>`;
 const flake = `<svg class="sun" viewBox="0 0 120 120" fill="none" stroke="#9aa3ff" stroke-width="3"><path d="M60 8v104M15 34l90 52M15 86l90-52M48 16l12 12 12-12M48 104l12-12 12 12"/></svg>`;
 
 /* ---------------- HOME ---------------- */
@@ -171,8 +180,8 @@ function home() {
   hitsList.forEach(p => p.hg = hg(p));
   const HSF = ['elektricheskij-utv-kandi-cowboy-1.webp', 'kross-kart-rise-star-3.webp', 'elektrosnegohod-se-alaska-1.webp', 'kvadroczikl-polaris-ranger-xp-kinetic-1.webp', 'jetsurf-2.webp', 'elektromotoczikl-dwx250-2.webp', 'setundra-1.webp'];
   const HS = HSF.map(f => [P.find(p => p.imgs.includes(f)), f]);
-  const lucky = P.find(p => p.slug === 'elektricheskij-baggi-lucky-t9');
-  const NODES = [['LED-балка', 'Мощный свет для вечерних поездок и работы в темноте.', 47, 13], ['Каркас безопасности', 'Жёсткая трубчатая рама вокруг водителя и пассажира.', 29, 33], ['Литиевая батарея', '15,35 кВт·ч: до 64 км на одном заряде.', 33, 50], ['Два мотора, полный привод', '21 кВт суммарно: уверенное сцепление на любом покрытии.', 43, 62], ['Независимая подвеска', 'Double A-Arm спереди и сзади, дорожный просвет 30 см.', 53, 55], ['Лебёдка', 'Выручит на сложном участке и поможет вытащить технику.', 70, 66]];
+  const lucky = P.find(p => p.slug === 'elektricheskij-baggi-kandi-innovator-e10k');
+  const NODES = [['Грузовая платформа', 'Кузов для груза: грузоподъёмность до 3 500 фунтов (около 1,6 т).', 24, 40], ['Каркас и крыша', 'Жёсткая рама и крыша; тент доступен как опция.', 50, 11], ['Электроусилитель руля', 'EPS в комплекте: руль лёгкий на любой скорости.', 75, 44], ['Два мотора и батарея', '21 кВт суммарно, литиевая батарея 15,35 кВт·ч. Полная зарядка за 8 часов от розетки 120 В.', 50, 57], ['Независимая подвеска', 'Double A-Arm спереди и сзади, дорожный просвет 30 см.', 78, 63], ['Шины и диски', 'Шины AT/EXPO R14, алюминиевые диски и дисковые тормоза на обеих осях.', 25, 76]];
   return page({
     title: 'Electrocraft — электротехника для бездорожья, воды и снега',
     desc: 'Электробагги, квадроциклы, мотоциклы, джетсерфы и снегоходы. Шоурум в Москве, доставка по всей России.', active: '', body: `
@@ -225,7 +234,7 @@ function home() {
     <p class="lead" style="margin-bottom:30px">Разбираем модель по узлам. Наведите на точку на фото или выберите пункт в списке.</p>
     <ol class="anat-list">${NODES.map(([t, d], k) => `<li data-node="${k + 1}"${k ? '' : ' class="on"'}><span class="n">0${k + 1}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol>
     <a class="btn btn-ghost" style="margin-top:26px" href="${lucky.href}">${esc(lucky.name)}: смотреть модель ${I.arr}</a></div>
-  <figure class="anat-ph" data-reveal><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i><div class="anat-stage"><img src="${photo(lucky.imgs[1])}" alt="${esc(lucky.name)}" loading="lazy">${NODES.map(([t], k) => `<button class="hot${k ? '' : ' on'}" style="left:${NODES[k][2]}%;top:${NODES[k][3]}%" data-node="${k + 1}" aria-label="${k + 1}. ${t}">0${k + 1}</button>`).join('')}</div><figcaption class="mono">${esc(lucky.name)} · фото производителя</figcaption></figure></div></section>
+  <figure class="anat-ph" data-reveal><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i><div class="anat-stage"><img src="${photo(lucky.imgs[2])}" alt="${esc(lucky.name)}" loading="lazy">${NODES.map(([t], k) => `<button class="hot${k ? '' : ' on'}" style="left:${NODES[k][2]}%;top:${NODES[k][3]}%" data-node="${k + 1}" aria-label="${k + 1}. ${t}">0${k + 1}</button>`).join('')}</div><figcaption class="mono">${esc(lucky.name)} · фото производителя</figcaption></figure></div></section>
 
 <section class="sec" style="padding-top:20px"><div class="wrap">
   <span class="mono eyebrow">05 / Как купить</span>
@@ -308,12 +317,17 @@ const MINI = {
 function product(p) {
   const c = p.c, sim = byCat(c.s).filter(x => x.slug !== p.slug).slice(0, 4);
   const land = ['electric-snowmobiles', 'electrobagu', 'electric-quads', 'pickup', 'snowbayk'].includes(c.s);
-  let rows = SPEC_OVERRIDE[p.slug] ? SPEC_OVERRIDE[p.slug].map(([k, v]) => `<div class="srow"><span>${k}</span><span>${v}</span></div>`) : p.specs.map(l => {
-    const m = l.match(/^(.{3,38}?)\s+(\d[\d.,–\-xх×/ ]*\s?(?:[A-Za-zА-Яа-я/%.²·]+)?.*)$/);
-    return m && l.length < 90 ? `<div class="srow"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></div>` : `<div class="srow"><span>${esc(l)}</span><span></span></div>`;
-  });
-  const half = Math.ceil(rows.length / 2);
-  const specs = rows.length ? `<div class="specs"><div>${rows.slice(0, half).join('')}</div><div>${rows.slice(half).join('')}</div></div>` : `<p class="muted" style="max-width:520px">Полные характеристики модели пришлём по запросу — напишите нам в WhatsApp или оставьте заявку.</p>`;
+  const isHead = l => !l.includes(':') && l.length < 40 && !/[.!]$/.test(l);
+  let rows = SPEC_OVERRIDE[p.slug] ? SPEC_OVERRIDE[p.slug].map(([k, v]) => `<div class="srow"><span>${k}</span><span>${v}</span></div>`) : p.specs.map(l0 => {
+    const l = l0.replace(/^✓\s*/, '').trim();
+    if (!l || /^Откройте для себя/.test(l)) return '';
+    if (isHead(l)) return `<h4 class="sgrp">${esc(l[0] + l.slice(1).toLowerCase())}</h4>`;
+    const m = l.match(/^([^:]{2,60}):\s*(.+)$/);
+    if (m && m[2].length < 110) return `<div class="srow"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;
+    if (m) return `<div class="srow wide"><span>${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;
+    return `<p class="snote">${esc(l)}</p>`;
+  }).filter(Boolean);
+  const specs = rows.length ? `<div class="specs">${rows.join('')}</div>` : `<p class="muted" style="max-width:520px">Полные характеристики модели пришлём по запросу — напишите нам в WhatsApp или оставьте заявку.</p>`;
   const mini = MINI[p.slug];
   const body = `<section class="wrap">${crumbs([[url(), 'Главная'], [url('catalog/'), 'Каталог'], [url(c.s + '/'), c.t], ['', esc(p.name)]])}
   <div class="pp-top" style="padding-top:28px">
@@ -356,8 +370,7 @@ function blog() {
     <div class="article-cover" data-reveal="scale"><img src="${url('assets/img/blog/' + a.cover)}" alt=""></div>
     <div class="art-grid"><div class="prose"><p class="lead2">${esc(a.lead)}</p>${body2}
     <div class="share"><span class="mono muted" style="margin-right:10px">Поделиться</span><a href="https://t.me/share/url?url=${encodeURIComponent(a.slug)}" target="_blank" rel="noopener">Telegram</a><a href="https://vk.com/share.php?url=${encodeURIComponent(a.slug)}" target="_blank" rel="noopener">VK</a><a href="https://wa.me/?text=${encodeURIComponent(a.title)}" target="_blank" rel="noopener">WhatsApp</a></div></div>
-    <aside class="art-side"><div class="art-toc"><span class="mono muted">Содержание</span>${heads.length ? heads.map((t, k) => `<a href="#h${k + 1}"><i>${String(k + 1).padStart(2, '0')}</i>${esc(t)}</a>`).join('') : ''}<a href="#top-q" class="toc-form"><i>→</i>Задать вопрос</a></div>
-    <div id="top-q">${leadForm('Вопрос по технике?', 'Что хотите узнать', 'Отправить')}</div></aside></div></section>
+    <aside class="art-side"><div id="top-q">${leadForm('Вопрос по технике?', 'Что хотите узнать', 'Отправить')}</div></aside></div></section>
     <section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-head"><h2 class="h-l">Читайте также</h2></div><div class="agrid">${rest.map(artCard).join('')}</div></div></section>` }));
   });
 }
@@ -423,6 +436,21 @@ function notfound() {
   <div style="border:1px solid var(--line)"><div class="mono muted" style="padding:24px">Популярные разделы</div>${['electric-snowmobiles', 'electrobagu', 'electric-quads', 'water-transport', 'golfkary'].map(s => `<a href="${url(s + '/')}" style="display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-top:1px solid var(--line);font:800 28px var(--f-head)">${CAT[s].t}<span class="lime" style="width:14px">${I.arr}</span></a>`).join('')}</div></section>` }));
 }
 
+/* ---------------- THANKS ---------------- */
+function thanks() {
+  const steps = [['Звонок или сообщение', 'Менеджер уточнит задачу, бюджет и город доставки.'], ['Подбор и расчёт', 'Подберём модель и комплектацию, посчитаем доставку транспортной компанией.'], ['Договор и предоплата', 'Заключаем договор, вносите 80%. Остаток 20% — при получении.']];
+  write('thanks', page({ title: 'Заявка принята — Electrocraft', noindex: true, body: `<section class="wrap thx">
+  <div class="thx-l"><svg class="thx-tick" viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="54"/><path d="M34 62l17 17 36-40"/></svg>
+    <span class="mono eyebrow">Заявка принята</span><h1 class="h-xxl" style="margin:16px 0 22px"><span class="h-mask"><span>Спасибо!</span></span></h1>
+    <p class="lead" style="max-width:480px">Менеджер свяжется с вами в рабочее время удобным способом: звонком, в WhatsApp или в Telegram.</p>
+    <div class="thx-btns"><a class="btn btn-lime" href="${url('catalog/')}">Смотреть каталог ${I.arr}</a><a class="btn btn-ghost" href="${url()}">На главную ${I.arr}</a></div></div>
+  <div class="thx-r"><span class="mono muted">Что дальше</span><ol class="thx-steps">${steps.map(([t, d], i) => `<li style="--d:${.5 + i * .18}s"><span class="n">0${i + 1}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('')}</ol>
+    <div class="promo thx-promo"><b>−10%</b><span>на первую покупку за подписку в Telegram</span><a class="promo-btn" href="${TG}" target="_blank" rel="noopener">Подписаться</a></div></div></section>
+  <div class="thx-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <section class="sec" style="padding-top:60px"><div class="wrap"><span class="mono eyebrow">Пока ждёте</span>
+    <div class="thx-cards" style="margin-top:22px"><a href="${url('quiz/')}" data-reveal><span class="mono">01</span><h3>Подобрать технику</h3><p>Три вопроса — и покажем подходящие модели.</p>${I.arr}</a><a href="${url('showroom/')}" data-reveal style="--d:.08s"><span class="mono">02</span><h3>Шоурум в Москве</h3><p>Приезжайте посмотреть технику вживую.</p>${I.arr}</a><a href="${url('blog/')}" data-reveal style="--d:.16s"><span class="mono">03</span><h3>Статьи</h3><p>Обзоры техники и советы по выбору.</p>${I.arr}</a></div></div></section>` }));
+}
+
 /* ---------------- run ---------------- */
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(path.join(OUT, 'assets/css'), { recursive: true });
@@ -431,6 +459,8 @@ fs.copyFileSync('src/css/site.css', path.join(OUT, 'assets/css/site.css'));
 fs.copyFileSync('src/js/site.js', path.join(OUT, 'assets/js/site.js'));
 fs.writeFileSync(path.join(OUT, 'assets/img/favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#0B0C10"/><path d="M18 4 8 18h7l-1 10 10-14h-7z" fill="#C6FF3D"/></svg>');
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
+fs.mkdirSync(path.join(OUT, 'assets/img/products'), { recursive: true });
+fs.writeFileSync(path.join(OUT, 'assets/img/products/noimg-segway.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900"><defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#232733"/><stop offset="1" stop-color="#0b0c10"/></radialGradient><pattern id="p" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern></defs><rect width="1200" height="900" fill="url(#g)"/><rect width="1200" height="900" fill="url(#p)"/><g font-family="Arial Narrow,Impact,Arial,sans-serif" text-anchor="middle"><text x="600" y="420" font-size="150" font-weight="900" fill="#fff" letter-spacing="4">SEGWAY</text><text x="600" y="500" font-size="48" fill="#C6FF3D" letter-spacing="3">SUPER VILLAIN SX20T</text><text x="600" y="610" font-size="26" fill="#8B8F99" font-family="Consolas,monospace" letter-spacing="4">ФОТО МОДЕЛИ СКОРО ПОЯВЯТСЯ</text></g><path d="M80 120V80h40M1120 80h-40M80 780v40h40M1120 820h-40v-40" fill="none" stroke="#C6FF3D" stroke-width="3"/></svg>`);
 write('index.html', home());
-catalog(); CATS.forEach(category); P.forEach(product); blog(); faq(); delivery(); showroom(); quiz(); policy(); notfound();
+catalog(); CATS.forEach(category); P.forEach(product); blog(); faq(); delivery(); showroom(); quiz(); policy(); notfound(); thanks();
 console.log(`built: ${P.length} products, ${CATS.length} categories, base=${BASE}`);

@@ -5,6 +5,13 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
 
+  /* ---------- forms -> thank-you page (prototype: no backend) ---------- */
+  const toThanks = (btn) => {
+    if (btn && btn.firstElementChild) btn.firstElementChild.textContent = 'Отправляем…';
+    document.body.classList.add('leaving');
+    setTimeout(() => { location.href = document.body.dataset.thanks || 'thanks/'; }, 450);
+  };
+
   /* ---------- season (winter: Nov–Mar, summer: Apr–Oct; ?season=summer overrides) ---------- */
   (function season() {
     const q = new URLSearchParams(location.search).get('season');
@@ -217,14 +224,10 @@
       if (e.target.closest('.modal-x,[data-close]') || e.target === modal) close();
     });
     addEventListener('keydown', e => e.key === 'Escape' && close());
-    $('form', modal).addEventListener('submit', e => { e.preventDefault(); modal.classList.add('sent'); });
+    $('form', modal).addEventListener('submit', e => { e.preventDefault(); toThanks($('button[type=submit]', modal)); });
   }
   // inline forms (prototype: no backend)
-  $$('form[data-lead]').forEach(f => f.addEventListener('submit', e => {
-    e.preventDefault();
-    const b = $('button[type=submit]', f); b.firstElementChild.textContent = 'Заявка отправлена';
-    b.classList.remove('btn-white'); b.classList.add('btn-lime');
-  }));
+  $$('form[data-lead]').forEach(f => f.addEventListener('submit', e => { e.preventDefault(); toThanks($('button[type=submit]', f)); }));
 
 
   /* ---------- hero slider ---------- */
@@ -280,8 +283,9 @@
   $$('[data-reach]').forEach(box => {
     const cv = $('canvas', box), ctx = cv.getContext('2d'), ul = $('.reach-cities', box);
     const RU = [[28,69.5],[33,69.4],[41,67.5],[44,68.3],[44,66],[48,67.5],[53,68.3],[60,69.6],[66,69],[68,72],[73,73.5],[80,73.6],[87,75],[100,76.5],[104,77.7],[113,73.7],[128,73.2],[140,72.5],[150,71.5],[160,69.7],[170,70],[179,68.9],[179,65],[177,64.5],[170,60],[163,58.7],[162,56],[156.5,51],[155,57],[160,61.5],[154,59.4],[143,59.3],[137,54.5],[141,53],[140.5,48.5],[135,43.5],[131,42.5],[131,45],[133,48],[127,50],[120,53],[117,49.5],[107,50],[98,50.2],[90,50.5],[87,49.2],[80,50.9],[73,53.3],[61,50.7],[50,51.6],[47,50],[48,46.5],[47.5,41.7],[40,43.4],[37.5,45],[39,47.2],[38,47.8],[40,49.5],[35,51],[32,52],[31.5,53.5],[28,56],[27.5,57.5],[28,59.5],[30,60]];
-    const CITY = [['Москва', 37.6, 55.75, 1], ['Санкт-Петербург', 30.3, 59.9], ['Казань', 49.1, 55.8], ['Краснодар', 39, 45.04], ['Екатеринбург', 60.6, 56.8], ['Новосибирск', 82.9, 55], ['Красноярск', 92.9, 56], ['Иркутск', 104.3, 52.3], ['Владивосток', 131.9, 43.1]];
-    const LON0 = 26, LON1 = 182, LAT0 = 78.5, LAT1 = 41, K = .5;
+    // [name, lon, lat, label?]  label: 1 = show, 2 = origin
+    const CITY = [['Москва', 37.6, 55.75, 2], ['Санкт-Петербург', 30.3, 59.9, 1], ['Нижний Новгород', 44, 56.3], ['Казань', 49.1, 55.8, 1], ['Самара', 50.1, 53.2], ['Уфа', 56, 54.7], ['Пермь', 56.2, 58], ['Екатеринбург', 60.6, 56.8, 1], ['Челябинск', 61.4, 55.2], ['Омск', 73.4, 55], ['Новосибирск', 82.9, 55, 1], ['Красноярск', 92.9, 56, 1], ['Воронеж', 39.2, 51.7], ['Ростов-на-Дону', 39.7, 47.2], ['Краснодар', 39, 45.04, 1], ['Волгоград', 44.5, 48.7], ['Иркутск', 104.3, 52.3, 1], ['Хабаровск', 135.1, 48.5], ['Владивосток', 131.9, 43.1, 1]];
+    const LON0 = 26, LON1 = 182, LAT0 = 78.5, LAT1 = 41;
     let W, H, dots = [], pts = [], t0 = null, started = false, raf = 0;
     const proj = (lo, la) => [(lo - LON0) / (LON1 - LON0) * W, (LAT0 - la) / (LAT0 - LAT1) * H];
     const inside = (x, y) => { let c = false; for (let a = 0, b = RU.length - 1; a < RU.length; b = a++) { const [xi, yi] = RU[a], [xj, yj] = RU[b]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
@@ -293,33 +297,27 @@
         const lo = LON0 + x / W * (LON1 - LON0), la = LAT0 - y / H * (LAT0 - LAT1);
         if (inside(lo, la)) dots.push([x, y, Math.random()]);
       }
-      pts = CITY.map(([n, lo, la, m]) => ({ n, m, p: proj(lo, la) }));
-      ul.innerHTML = pts.map(c => `<li class="${c.m ? 'msk' : ''}" style="left:${c.p[0] / W * 100}%;top:${c.p[1] / H * 100}%">${c.n}</li>`).join('');
+      pts = CITY.map(([n, lo, la, m]) => ({ n, m: m || 0, p: proj(lo, la) }));
+      ul.innerHTML = pts.filter(c => c.m).map(c => `<li class="${c.m === 2 ? 'msk' : ''}" style="left:${c.p[0] / W * 100}%;top:${c.p[1] / H * 100}%">${c.n}</li>`).join('');
     };
-    const arc = (a, b, u) => { const mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - Math.hypot(b[0] - a[0], b[1] - a[1]) * .22; const x = (1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * mx + u * u * b[0], y = (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * my + u * u * b[1]; return [x, y]; };
+    const arc = (a, b, u) => { const mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - Math.hypot(b[0] - a[0], b[1] - a[1]) * .2; return [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * mx + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * my + u * u * b[1]]; };
+    const route = (a, b) => { ctx.beginPath(); for (let s = 0; s <= 48; s++) { const q = arc(a, b, s / 48); s ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); };
     const draw = (ts) => {
       if (!t0) t0 = ts; const t = (ts - t0) / 1000;
       ctx.clearRect(0, 0, W, H);
-      const lime = '198,255,61';
-      dots.forEach(([x, y, r]) => { const tw = reduce ? .5 : .38 + .25 * Math.sin(t * 1.4 + r * 20); ctx.fillStyle = `rgba(255,255,255,${tw})`; ctx.fillRect(x - 1, y - 1, 2, 2); });
-      const msk = pts[0];
+      dots.forEach(([x, y, r]) => { const tw = reduce ? .4 : .42 + .1 * Math.sin(t * .8 + r * 20); ctx.fillStyle = `rgba(255,255,255,${tw})`; ctx.fillRect(x - 1, y - 1, 2, 2); });
+      const msk = pts[0], lime = '198,255,61';
       pts.forEach((c, k) => {
         if (!k) return;
-        const delay = .4 + k * .35, u = reduce ? 1 : Math.min(Math.max((t - delay) / 1.6, 0), 1);
-        if (u <= 0) return;
-        ctx.beginPath(); ctx.strokeStyle = `rgba(${lime},.55)`; ctx.lineWidth = 1.2; ctx.setLineDash([4, 5]);
-        for (let s = 0; s <= 40; s++) { const q = arc(msk.p, c.p, u * s / 40); s ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
-        ctx.stroke(); ctx.setLineDash([]);
-        if (u >= 1) { const li = ul.children[k]; li && li.classList.add('on'); }
-        const pulse = reduce ? 0 : ((t - delay) * .6) % 1;
-        if (u >= 1) { ctx.beginPath(); ctx.arc(c.p[0], c.p[1], 3 + pulse * 11, 0, 7); ctx.strokeStyle = `rgba(${lime},${.7 * (1 - pulse)})`; ctx.stroke(); }
-        ctx.beginPath(); ctx.arc(c.p[0], c.p[1], 3.2, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
-        if (!reduce && u < 1) { const q = arc(msk.p, c.p, u); ctx.beginPath(); ctx.arc(q[0], q[1], 3, 0, 7); ctx.fillStyle = `rgb(${lime})`; ctx.fill(); }
+        const a = reduce ? 1 : Math.min(Math.max((t - .3 - k * .12) / .9, 0), 1);
+        if (a <= 0) return;
+        ctx.lineWidth = 1; ctx.setLineDash([]); ctx.strokeStyle = `rgba(${lime},${.16 * a})`; route(msk.p, c.p);
+        ctx.setLineDash([5, 9]); ctx.lineDashOffset = reduce ? 0 : -t * 14; ctx.strokeStyle = `rgba(${lime},${.75 * a})`; route(msk.p, c.p);
+        ctx.setLineDash([]); ctx.beginPath(); ctx.arc(c.p[0], c.p[1], c.m ? 2.8 : 2, 0, 7); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fill();
       });
-      ul.children[0] && ul.children[0].classList.add('on');
-      const pr = reduce ? 0 : (t * .5) % 1;
-      ctx.beginPath(); ctx.arc(msk.p[0], msk.p[1], 5 + pr * 18, 0, 7); ctx.strokeStyle = `rgba(${lime},${.8 * (1 - pr)})`; ctx.stroke();
-      ctx.beginPath(); ctx.arc(msk.p[0], msk.p[1], 5, 0, 7); ctx.fillStyle = `rgb(${lime})`; ctx.fill();
+      [...ul.children].forEach(li => li.classList.toggle('on', reduce || t > 1.2));
+      ctx.beginPath(); ctx.arc(msk.p[0], msk.p[1], 7, 0, 7); ctx.strokeStyle = `rgba(${lime},.5)`; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(msk.p[0], msk.p[1], 4, 0, 7); ctx.fillStyle = `rgb(${lime})`; ctx.fill();
       raf = requestAnimationFrame(draw);
     };
     build(); addEventListener('resize', () => { build(); });
